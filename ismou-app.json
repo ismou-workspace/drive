@@ -2,7 +2,7 @@
   "id": "drive",
   "name": "Drive",
   "description": "Files and folders, shared with the people you choose.",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
