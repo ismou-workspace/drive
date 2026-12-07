@@ -6,7 +6,7 @@
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/drive/releases/download/v0.3.0/ismou-drive-0.3.0.tar.gz",
-    "sha256": "8e0dfe1bd929226b15a279427d6151fabdba586d06e1a43b72ea6df4a8edace3"
+    "url": "https://github.com/ismou-workspace/drive/releases/download/v0.4.0/ismou-drive-0.4.0.tar.gz",
+    "sha256": "bcf7466b7f8b6ee6f3492782e374a18bbbd7d839833b751fd305c71e34c31876"
   }
 }
