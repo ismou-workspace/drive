@@ -89,6 +89,8 @@ jobs:
         if: steps.newer.outputs.packages != ''
         run: |
           pnpm update --recursive "@ismou-workspace/*"
+          # The marketplace shows the repository's icon: the design system's mark, maybe redrawn.
+          cp "$(node -p "require.resolve('@ismou-workspace/ui/favicons/drive.svg', { paths: ['api'] })")" icon.svg
           if [ -n "$(git status --porcelain)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.update.outputs.changed == 'true'
         run: pnpm lint
