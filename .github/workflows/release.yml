@@ -6,6 +6,22 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # A tag pushed with GITHUB_TOKEN triggers no workflow: sdk-refresh.yml, which tags a refresh of
+  # the platform's packages that way, calls this one with its tag.
+  workflow_call:
+    inputs:
+      tag:
+        description: The version tag to release (v0.7.1)
+        type: string
+        required: true
+      refresh:
+        description: A refresh of the platform's packages, whose entity types are unchanged
+        type: boolean
+        default: false
+
+env:
+  # The tag released: the one pushed, or the one the calling workflow made.
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -21,7 +37,7 @@ jobs:
         run: |
           git init --quiet --object-format=sha256 .
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git fetch --quiet --depth 1 origin "refs/tags/$TAG"
           git checkout --quiet FETCH_HEAD
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,7 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Check the tag names the app's version
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${TAG#v}"
           test "$(node -p "require('./ismou-app.json').version")" = "$version" || { echo "ismou-app.json is not $version"; exit 1; }
           test "$(node -p "require('./contracts/package.json').version")" = "$version" || { echo "contracts/package.json is not $version"; exit 1; }
       - run: pnpm lint
@@ -42,15 +58,19 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Pack the marketplace bundle
-        run: pnpm --filter @ismou-workspace/drive-api exec ismou-pack-app .. ../dist --bundle-base "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/"
+        run: pnpm --filter @ismou-workspace/drive-api exec ismou-pack-app .. ../dist --bundle-base "https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/"
       - name: Publish the bundle on a GitHub release
-        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --repo "$GITHUB_REPOSITORY" --title "Drive ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$TAG" dist/*.tar.gz --repo "$GITHUB_REPOSITORY" --title "Drive ${TAG#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
       # The entity types it provides, for the apps using them: npm trusted publishing, no token.
-      - run: pnpm --filter @ismou-workspace/drive-contracts exec pnpm pack --pack-destination "$RUNNER_TEMP/contracts"
-      - run: npm publish "$RUNNER_TEMP"/contracts/*.tgz --access public
+      # npm trusts the workflow that started the run: called by sdk-refresh.yml, this one can't
+      # publish, and needn't (a refresh changes no entity type; their last version stays).
+      - if: ${{ !inputs.refresh }}
+        run: pnpm --filter @ismou-workspace/drive-contracts exec pnpm pack --pack-destination "$RUNNER_TEMP/contracts"
+      - if: ${{ !inputs.refresh }}
+        run: npm publish "$RUNNER_TEMP"/contracts/*.tgz --access public
       - name: Name the bundle in ismou-app.json on main
         run: |
           cp dist/ismou-app.json "$RUNNER_TEMP/ismou-app.json"
@@ -59,7 +79,7 @@ jobs:
           cp "$RUNNER_TEMP/ismou-app.json" ismou-app.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Name the bundle of $GITHUB_REF_NAME"
+          git commit -am "Name the bundle of $TAG"
           git push origin main
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -73,5 +93,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:${{ env.TAG }}
             ghcr.io/${{ github.repository }}:latest

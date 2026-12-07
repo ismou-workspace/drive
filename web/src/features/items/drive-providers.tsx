@@ -1,5 +1,5 @@
 import { useAppSession, useEntityAbility, useEntityTypes } from '@ismou-workspace/app-react';
-import { type ProviderSummary, typePermission } from '@ismou-workspace/contracts';
+import { isOwnProvider, type ProviderSummary, typePermission } from '@ismou-workspace/contracts';
 import { DRIVE_ITEM_OPERATIONS, DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import * as React from 'react';
 
@@ -46,10 +46,11 @@ export function useRememberProviders(providers: readonly ProviderSummary[] | und
 
 /**
  * Whether a provider holds a drive of the account's own: it allowed it, so the provider stores
- * its files (its space has a "My Drive").
+ * its files (its space has a "My Drive"), and it offers them now (a bridge turned off or not
+ * linked doesn't).
  */
 export function hasOwnDrive(provider: ProviderSummary): boolean {
-  return provider.consented;
+  return isOwnProvider(provider);
 }
 
 /** Whether a space has a trash: its provider holds the account's drive and trashes items. */

@@ -75,6 +75,23 @@ describe('spaces', () => {
     expect(router.state.location.pathname).toBe('/spaces/drive');
   });
 
+  it('gives no space to a provider offering the account nothing now', async () => {
+    // A bridge whose service is turned off, or whose account isn't linked.
+    const google: ProviderSummary = {
+      ...DRIVE_PROVIDER,
+      id: 'google',
+      name: 'Google Drive',
+      active: false,
+    };
+    renderDriveApp({ items: [NOTES], providers: [DRIVE_PROVIDER, google] });
+    await itemNamed('notes.txt');
+
+    const sidebar = navigation();
+    expect(within(sidebar).queryByText('Google Drive')).toBeNull();
+    expect(within(sidebar).queryByText('Drive')).toBeNull();
+    expect(within(sidebar).getAllByRole('link', { name: 'My Drive' })).toHaveLength(1);
+  });
+
   it("unfolds each space's My Drive into that space's folders only", async () => {
     const cloud: ProviderSummary = { ...DRIVE_PROVIDER, id: 'cloud', name: 'Cloud' };
     const photos = { ...driveEntity('Photos'), providerId: cloud.id };
