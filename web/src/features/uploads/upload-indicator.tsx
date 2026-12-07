@@ -38,8 +38,8 @@ function useStatusLine() {
 const isPending = (upload: Upload) => upload.status === 'queued' || upload.status === 'uploading';
 
 /**
- * The topbar's upload status, once something was uploaded: a ring filling as the files go up,
- * opening the list of uploads with each one's progress.
+ * The upload status at the foot of the sidebar, once something was uploaded: a ring filling as
+ * the files go up, and what they are at, opening the list of uploads with each one's progress.
  */
 export function UploadIndicator() {
   const t = useMessages().uploads;
@@ -62,13 +62,14 @@ export function UploadIndicator() {
   return (
     <Popover open={detailsOpen} onOpenChange={setDetailsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} title={label}>
+        <Button variant="ghost" aria-label={label} className="w-full justify-start">
           <ProgressRing value={overall} label={label} tone={tone}>
             {pending > 0 ? <UploadSimpleIcon /> : failed > 0 ? <WarningIcon /> : <CheckIcon />}
           </ProgressRing>
+          <span className="truncate">{label}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-96">
+      <PopoverContent side="right" align="end" className="w-96">
         <ProgressList
           title={label}
           action={

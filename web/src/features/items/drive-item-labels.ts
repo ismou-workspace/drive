@@ -103,6 +103,7 @@ export function useItemLabels() {
   const locale = useLocale();
   return {
     formatBytes: (bytes: number) => formatBytes(bytes, t, locale),
+    formatDate: (date: string) => dateFormat(locale, 'date').format(new Date(date)),
     formatDateTime: (date: string) => dateFormat(locale, 'date-time').format(new Date(date)),
     formatPercent: (ratio: number) =>
       new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(ratio),

@@ -128,6 +128,16 @@ export function useDriveLocation() {
       (value: string) => updateParams({ [DRIVE_WEB_PARAMS.search]: value }),
       [updateParams],
     ),
+    /** Goes to a place (a link built here) with an item's details open: `key` is its `entityKey`. */
+    showItemAt: useCallback(
+      (place: To, key: string) => {
+        const target = typeof place === 'string' ? { pathname: place } : place;
+        const search = new URLSearchParams(target.search);
+        search.set(DRIVE_WEB_PARAMS.item, key);
+        navigate({ ...target, search: search.toString() });
+      },
+      [navigate],
+    ),
     /** Opens an item's details: `key` is its `entityKey`. */
     openDetails: useCallback(
       (key: string) => updateParams({ [DRIVE_WEB_PARAMS.item]: key }),

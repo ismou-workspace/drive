@@ -49,7 +49,6 @@ export const en = {
     hideFolders: (folder: string) => `Hide the folders of ${folder}`,
     showShared: 'Show the folders shared with you',
     hideShared: 'Hide the folders shared with you',
-    search: 'Search in Drive',
     dropToUpload: (folder: string) => `Drop to upload to ${folder}`,
   },
   pages: {
@@ -239,6 +238,18 @@ export const en = {
     uploadFailed: (name: string) => `Unable to upload “${name}”`,
     details: 'Details',
     progressOf: (name: string) => `Upload of ${name}`,
+  },
+  search: {
+    placeholder: 'Search in Drive',
+    /** With nothing typed yet: the files changed last. */
+    recent: 'Recent files',
+    /** The kinds results are grouped by, and narrowed to. */
+    kinds: {
+      folders: 'Folders',
+      documents: 'Documents',
+      media: 'Pictures & videos',
+      other: 'Other files',
+    },
   },
 };
 

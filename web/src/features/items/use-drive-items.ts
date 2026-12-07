@@ -14,7 +14,13 @@ import {
   type FolderCreation,
 } from '@ismou-workspace/drive-contracts';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
   createFile,
@@ -122,15 +128,39 @@ export function useSearchItems(search: string) {
   return query;
 }
 
-/** One folder, read where the address says it is; idle without one. */
-export function useFolder(folder: DriveFolderRef | undefined) {
-  const query = useQuery({
+/**
+ * The files changed last, at every provider and in every share, the latest first; idle unless
+ * `enabled`. A provider not knowing `recent` answers its top items: its folders are left out.
+ */
+export function useRecentFiles({ enabled }: { enabled: boolean }) {
+  const query = useDriveList({ [DRIVE_LIST_PARAMS.recent]: 'true' }, { enabled });
+  const entities = query.data?.entities;
+  const files = useMemo(
+    () =>
+      entities
+        ?.filter((entity) => entity.data.kind === 'file')
+        .sort((left, right) => changedAt(right) - changedAt(left)),
+    [entities],
+  );
+  return { query, files };
+}
+
+const changedAt = (entity: DriveEntity) => (entity.updatedAt ? Date.parse(entity.updatedAt) : 0);
+
+/** Reading one folder where `folder` says it is: one query wherever the folder is read. */
+export function folderQueryOptions(folder: DriveFolderRef | undefined) {
+  return queryOptions({
     queryKey: [...entityQueryKeys.lists(DRIVE_ITEM_TYPE_ID), 'one', folder],
     queryFn: ({ signal }) =>
       readEntity(folderTarget(folder as DriveFolderRef), DriveItemSchema, signal),
     enabled: folder !== undefined,
     retry: false,
   });
+}
+
+/** One folder, read where the address says it is; idle without one. */
+export function useFolder(folder: DriveFolderRef | undefined) {
+  const query = useQuery(folderQueryOptions(folder));
   const provider = query.data?.provider;
   useRememberProviders(useMemo(() => provider && [provider], [provider]));
   return query;

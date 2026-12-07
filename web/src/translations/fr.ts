@@ -28,7 +28,6 @@ export const fr: Translation<DriveMessages> = {
     hideFolders: (folder) => `Masquer les dossiers de ${folder}`,
     showShared: 'Afficher les dossiers partagés avec vous',
     hideShared: 'Masquer les dossiers partagés avec vous',
-    search: 'Rechercher dans Drive',
     dropToUpload: (folder) => `Déposez pour importer dans ${folder}`,
   },
   pages: {
@@ -235,5 +234,15 @@ export const fr: Translation<DriveMessages> = {
     uploadFailed: (name) => `Impossible d’importer ${quoted(name)}`,
     details: 'Détails',
     progressOf: (name) => `Importation de ${name}`,
+  },
+  search: {
+    placeholder: 'Rechercher dans Drive',
+    recent: 'Fichiers récents',
+    kinds: {
+      folders: 'Dossiers',
+      documents: 'Documents',
+      media: 'Photos et vidéos',
+      other: 'Autres fichiers',
+    },
   },
 };

@@ -5,6 +5,7 @@ import type {
 } from '@ismou-workspace/app-server';
 import {
   DRIVE_ITEM_TYPE_ID,
+  DRIVE_RECENT_LIMIT,
   DRIVE_SEARCH_LIMIT,
   DriveItemListParamsSchema,
   DriveItemNameSchema,
@@ -190,8 +191,9 @@ export function createDriveItemService({
     },
 
     /**
-     * What a list answers (`DriveItemListParams`): a search, the trash, a folder's items, or the
-     * top of what the call reaches (the owner's top items, or the shared item itself).
+     * What a list answers (`DriveItemListParams`): a search, the recent files, the trash, a
+     * folder's items, or the top of what the call reaches (the owner's top items, or the shared
+     * item itself).
      */
     list(call: ProviderCall, rawParams: Record<string, string>): DriveItemRecord[] {
       const params = DriveItemListParamsSchema.safeParse(rawParams);
@@ -200,13 +202,14 @@ export function createDriveItemService({
           message: params.error.issues[0]?.message ?? 'Invalid list parameters.',
         });
       }
-      const { folder, search, trashed } = params.data;
+      const { folder, search, trashed, recent } = params.data;
       // Lists go to every share of the account: what lies out of this one's reach is nothing.
       const shared = call.within ? items.find(call.ownerId, call.within.id) : undefined;
       if (call.within && (call.within.type !== DRIVE_ITEM_TYPE_ID || !shared)) return [];
       const subtree = shared?.path;
 
       if (search) return items.search(call.ownerId, search, DRIVE_SEARCH_LIMIT, subtree);
+      if (recent) return items.recent(call.ownerId, DRIVE_RECENT_LIMIT, subtree);
       if (trashed) {
         // Through a share, an account sees in its trash what it moved there itself.
         return items.listTrash(call.ownerId, {

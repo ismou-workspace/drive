@@ -56,8 +56,10 @@ describe('drive.item', () => {
     expect(DriveItemListParamsSchema.parse({ folder: 'f1', trashed: 'true' })).toEqual({
       folder: 'f1',
       trashed: true,
+      recent: false,
     });
     expect(DriveItemListParamsSchema.parse({}).trashed).toBe(false);
+    expect(DriveItemListParamsSchema.parse({ recent: 'true' }).recent).toBe(true);
   });
 
   it('knows a file’s kind by its extension first, its content type otherwise', () => {

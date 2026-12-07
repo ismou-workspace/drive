@@ -1,6 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import type { DriveItemKind } from '@ismou-workspace/drive-contracts';
-import { and, asc, eq, gte, inArray, isNotNull, isNull, lt, ne, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import type { DriveDatabase } from '../../database/drive-database';
 import { driveItems } from './drive-item.entity';
 import { nameKey } from './drive-item-name';
@@ -101,6 +114,9 @@ const LISTING_ORDER = [
   asc(driveItems.nameKey),
   asc(driveItems.createdAt),
 ];
+
+/** The last changed first; the last created first among those changed at once. */
+const RECENT_ORDER = [desc(driveItems.updatedAt), desc(driveItems.createdAt)];
 
 const inSubtree = (path: string): SQL | undefined => {
   const { from, to } = subtreeRange(path);
@@ -250,6 +266,20 @@ export function createDriveItemRepository(database: DriveDatabase) {
           subtree === undefined ? undefined : inSubtree(subtree),
         ),
         LISTING_ORDER,
+        limit,
+      );
+    },
+
+    /** The owner's live files changed last (within `subtree` when given), the latest first. */
+    recent(ownerId: string, limit: number, subtree?: string): DriveItemRecord[] {
+      return select(
+        ownerId,
+        and(
+          eq(driveItems.kind, 'file'),
+          live,
+          subtree === undefined ? undefined : inSubtree(subtree),
+        ),
+        RECENT_ORDER,
         limit,
       );
     },

@@ -46,6 +46,10 @@ describe('within a share', () => {
     expect((await test.content(grace, secret.id)).status).toBe(404);
     expect(await test.list(grace, { folder: secretFolder.id })).toEqual([]);
     expect(namesOf(await test.list(grace, { search: 'txt' }))).toEqual(['brief.txt', 'deep.txt']);
+    expect(namesOf(await test.list(grace, { recent: 'true' })).toSorted()).toEqual([
+      'brief.txt',
+      'deep.txt',
+    ]);
   });
 
   it('shows where an item sits, from the shared folder down', async () => {

@@ -42,7 +42,7 @@ interface UploadsValue {
   upload: (files: readonly PickedFile[], destination: DriveDestination) => void;
   /** Forgets the finished uploads (done or failed). */
   clearFinished: () => void;
-  /** The list of uploads is open (the topbar popover); a failure opens it. */
+  /** The list of uploads is open (the popover at the sidebar's foot); a failure opens it. */
   detailsOpen: boolean;
   setDetailsOpen: (open: boolean) => void;
 }

@@ -113,21 +113,32 @@ export const DRIVE_LIST_PARAMS = {
   search: 'search',
   /** `true`: the entries of the trash (within a share, those the acting account trashed). */
   trashed: 'trashed',
+  /**
+   * `true`: the live files changed last, the latest first, at most `DRIVE_RECENT_LIMIT` (what a
+   * search with nothing typed yet shows).
+   */
+  recent: 'recent',
 } as const;
+
+const flag = z
+  .enum(['true', 'false'])
+  .optional()
+  .transform((value) => value === 'true');
 
 export const DriveItemListParamsSchema = z.object({
   [DRIVE_LIST_PARAMS.folder]: z.string().min(1).optional(),
   [DRIVE_LIST_PARAMS.search]: z.string().trim().min(1).max(100).optional(),
-  [DRIVE_LIST_PARAMS.trashed]: z
-    .enum(['true', 'false'])
-    .optional()
-    .transform((trashed) => trashed === 'true'),
+  [DRIVE_LIST_PARAMS.trashed]: flag,
+  [DRIVE_LIST_PARAMS.recent]: flag,
 });
 
 export type DriveItemListParams = z.input<typeof DriveItemListParamsSchema>;
 
 /** Most results a search answers. */
 export const DRIVE_SEARCH_LIMIT = 100;
+
+/** Most files a list of the recent ones answers. */
+export const DRIVE_RECENT_LIMIT = 20;
 
 /** The item's own operations, and what they take and answer. */
 export const DRIVE_ITEM_OPERATIONS = {

@@ -1,6 +1,6 @@
 import { APP_PROTOCOL_PATHS, type AppManifest } from '@ismou-workspace/contracts';
 import { DRIVE_ITEM_OPERATIONS, DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ADA,
   ada,
@@ -111,6 +111,33 @@ describe('the drive as a provider', () => {
 
     expect(namesOf(await test.list(ada, { search: 'ECOL' }))).toEqual(['École', 'ecole-2026.pdf']);
     expect(await test.list(grace, { search: 'ecol' })).toEqual([]);
+  });
+
+  it('lists the live files changed last, the latest first, folders left out', async () => {
+    const test = createDriveTest();
+    // Only the clock is faked: one change a minute.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      let minute = 0;
+      const tick = () => vi.setSystemTime(new Date(Date.UTC(2026, 0, 1, 10, minute++)));
+      tick();
+      const folder = await test.createFolder(ada, 'Folder');
+      tick();
+      const old = await test.uploadFile(ada, textFile('old.txt'), folder.id);
+      tick();
+      await test.uploadFile(ada, textFile('new.txt'));
+      tick();
+      const trashed = await test.uploadFile(ada, textFile('trashed.txt'));
+      tick();
+      await test.trash(ada, trashed.id);
+      tick();
+      await test.rename(ada, old.id, 'renamed.txt');
+
+      expect(namesOf(await test.list(ada, { recent: 'true' }))).toEqual(['renamed.txt', 'new.txt']);
+      expect(await test.list(grace, { recent: 'true' })).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

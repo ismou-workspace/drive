@@ -61,6 +61,8 @@ export interface DriveEntityOptions {
   via?: string;
   contentType?: string;
   trashedAt?: string;
+  /** When it last changed; when it was created unless told. */
+  updatedAt?: string;
 }
 
 /** An item as the core answers it, the account's own unless told. */
@@ -75,7 +77,7 @@ export function driveEntity(name: string, options: DriveEntityOptions = {}): Dri
     parent: options.parentId ? { type: DRIVE_ITEM_TYPE_ID, id: options.parentId } : null,
     url: null,
     createdAt: '2026-01-02T10:00:00.000Z',
-    updatedAt: '2026-01-02T10:00:00.000Z',
+    updatedAt: options.updatedAt ?? '2026-01-02T10:00:00.000Z',
     data: {
       kind,
       name,
@@ -219,6 +221,11 @@ export function renderDriveApp({
     const text = search.get('search');
     if (text) {
       return state.items.filter((item) => !inTrash(item) && item.data.name.includes(text));
+    }
+    if (search.get('recent') === 'true') {
+      return state.items
+        .filter((item) => !inTrash(item) && item.data.kind === 'file')
+        .toSorted((left, right) => (right.updatedAt ?? '').localeCompare(left.updatedAt ?? ''));
     }
     if (search.get('trashed') === 'true') {
       return state.items.filter((item) => item.data.trashedAt !== null);

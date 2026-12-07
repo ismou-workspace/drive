@@ -9,6 +9,7 @@ export {
   DRIVE_ITEM_OPERATIONS,
   DRIVE_ITEM_TYPE_ID,
   DRIVE_LIST_PARAMS,
+  DRIVE_RECENT_LIMIT,
   DRIVE_SEARCH_LIMIT,
   type DriveFileKind,
   type DriveItem,

@@ -1,16 +1,16 @@
-import { AppAccountMenu, AppLauncher, useHasPermission } from '@ismou-workspace/app-react';
-import { AppFrame, DriveAppIcon, FileDropZone, SidebarNavNote } from '@ismou-workspace/ui';
+import { AppAccountMenu, useHasPermission, useLauncherApps } from '@ismou-workspace/app-react';
+import { AppFrame, DriveAppIcon, FileDropZone, SidebarNavNote, Stack } from '@ismou-workspace/ui';
 import { LockIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from 'react-router';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
 import { DriveProvidersProvider } from '../items/drive-providers';
+import { DriveSearch } from '../search/drive-search';
 import { UploadIndicator } from '../uploads/upload-indicator';
 import { UploadsProvider, useUploads } from '../uploads/uploads-provider';
 import { useUploadDestination } from '../uploads/use-upload-destination';
 import { DriveWorkspace } from '../workspace/drive-workspace';
 import { DriveNavigation } from './drive-navigation';
-import { DriveSearchBox } from './drive-search-box';
 
 /** Tells read-only accounts why nothing is editable. */
 function ReadOnlyNotice() {
@@ -26,8 +26,9 @@ function ReadOnlyNotice() {
 function DriveFrame() {
   const t = useMessages();
   const canWrite = useHasPermission('drive.item:write');
+  const apps = useLauncherApps();
   const destination = useUploadDestination();
-  const { upload } = useUploads();
+  const { uploads, upload } = useUploads();
 
   return (
     <FileDropZone
@@ -38,15 +39,17 @@ function DriveFrame() {
       <AppFrame
         appIcon={<DriveAppIcon />}
         appName={t.drive.appName}
+        apps={apps}
         brandLink={<Link to={DRIVE_WEB_PATHS.home} />}
+        search={<DriveSearch />}
         navigation={<DriveNavigation />}
-        sidebarFooter={canWrite ? undefined : <ReadOnlyNotice />}
-        search={<DriveSearchBox />}
-        actions={
-          <>
-            <UploadIndicator />
-            <AppLauncher />
-          </>
+        sidebarFooter={
+          (uploads.length > 0 || !canWrite) && (
+            <Stack gap="sm">
+              <UploadIndicator />
+              {!canWrite && <ReadOnlyNotice />}
+            </Stack>
+          )
         }
         account={<AppAccountMenu />}
         layout="panels"
