@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/drive-contracts",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "description": "The drive.item entity type of Ismou's Drive app (files and folders), and the DTOs of its API.",
   "license": "MIT",
   "type": "module",
