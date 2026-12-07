@@ -309,7 +309,7 @@ export function DriveItemDetails({ item, loading }: DriveItemDetailsProps) {
   return (
     <section aria-labelledby={titleId} className="flex h-full min-h-0 flex-col">
       <PanelBar>{item && <ItemBarActions item={item} />}</PanelBar>
-      <div className="min-h-0 flex-1 overflow-y-auto">{renderBody()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">{renderBody()}</div>
     </section>
   );
 }

@@ -25,6 +25,7 @@ import { ListBulletsIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import type * as React from 'react';
 import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { useMessages } from '../../translations';
+import { useDriveAssistant } from '../assistant/use-drive-assistant';
 import { DriveItemDetails } from '../details/drive-item-details';
 import { SelectionDetails } from '../details/selection-details';
 import { type DriveDestination, type DriveEntity, foldersFirst } from '../items/drive-entity';
@@ -152,6 +153,7 @@ export function DriveBrowser({
   useEffect(() => {
     if (items) setListing(items);
   }, [items, setListing]);
+  useDriveAssistant({ title, items });
 
   // A new place starts with nothing picked.
   useEffect(() => () => setSelection([]), [setSelection]);
@@ -328,7 +330,8 @@ export function DriveBrowser({
             {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: a click beside the items; Escape does the same from the keyboard. */}
             <div
               ref={areaRef}
-              className="min-h-0 flex-1 overflow-y-auto"
+              // Its items end past the assistant's composer, when one floats over the panels.
+              className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)"
               onClick={handleClickBeside}
               // Even where nothing can be added (no menu): a right-click beside picks nothing.
               onContextMenu={(event) => isBesideItems(event) && clearSelection()}

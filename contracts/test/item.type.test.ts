@@ -26,6 +26,16 @@ describe('drive.item', () => {
     ).toEqual([]);
   });
 
+  it('gives a file’s bytes through its content, a folder being no file', () => {
+    expect(driveItemType.file).toEqual({
+      operation: 'content',
+      nameField: 'name',
+      contentTypeField: 'contentType',
+      sizeField: 'size',
+    });
+    expect(driveItemType.operations[driveItemType.file?.operation ?? '']).toBe('read');
+  });
+
   it('lets writers edit and only managers share', () => {
     expect(levelPermissions(driveItemType, 'reader')).toEqual(['read']);
     expect(levelPermissions(driveItemType, 'writer')).toEqual(['read', 'write']);

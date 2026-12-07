@@ -1,4 +1,9 @@
-import { AppAccountMenu, useHasPermission, useLauncherApps } from '@ismou-workspace/app-react';
+import {
+  AppAccountMenu,
+  AssistantDock,
+  useHasPermission,
+  useLauncherApps,
+} from '@ismou-workspace/app-react';
 import { AppFrame, DriveAppIcon, FileDropZone, SidebarNavNote, Stack } from '@ismou-workspace/ui';
 import { LockIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from 'react-router';
@@ -52,6 +57,7 @@ function DriveFrame() {
           )
         }
         account={<AppAccountMenu />}
+        assistant={<AssistantDock />}
         layout="panels"
       >
         <Outlet />

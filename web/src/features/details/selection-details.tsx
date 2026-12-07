@@ -25,7 +25,7 @@ export function SelectionDetails({ items }: { items: readonly DriveEntity[] }) {
   return (
     <section aria-labelledby={titleId} className="flex h-full min-h-0 flex-col">
       <PanelBar />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">
         <EmptyState
           variant="plain"
           icon={<StackSimpleIcon />}

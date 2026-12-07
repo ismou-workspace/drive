@@ -285,7 +285,7 @@ export function driveItemKind(
 
 export const driveItemType = defineEntityType({
   id: DRIVE_ITEM_TYPE_ID,
-  version: 2,
+  version: 3,
   parent: DRIVE_ITEM_TYPE_ID,
   titleFields: ['name'],
   data: DriveItemSchema,
@@ -304,6 +304,13 @@ export const driveItemType = defineEntityType({
     [DRIVE_ITEM_OPERATIONS.restore]: 'write',
     [DRIVE_ITEM_OPERATIONS.copy]: 'write',
     [DRIVE_ITEM_OPERATIONS.replaceContent]: 'write',
+  },
+  // A file's bytes are its `content`; a folder, its content type `null`, is no file.
+  file: {
+    operation: DRIVE_ITEM_OPERATIONS.content,
+    nameField: 'name',
+    contentTypeField: 'contentType',
+    sizeField: 'size',
   },
   kinds: DRIVE_FILE_KIND_NAMES,
   actions: {

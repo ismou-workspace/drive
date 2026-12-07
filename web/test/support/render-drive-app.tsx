@@ -1,4 +1,9 @@
-import { PlatformProvider, relayed } from '@ismou-workspace/app-react';
+import {
+  type AssistantRegistry,
+  PlatformProvider,
+  relayed,
+  useAssistantRegistry,
+} from '@ismou-workspace/app-react';
 import {
   APP_PROTOCOL_PATHS,
   type AppSessionState,
@@ -161,6 +166,12 @@ export function driveHandler(
     iconUrl: `${origin}/icons/${kind}.svg`,
     url: `${origin}${fillPath(APP_PROTOCOL_PATHS.handle, { type: DRIVE_ITEM_TYPE_ID, action })}`,
   };
+}
+
+/** Keeps the page's assistant registry for the test to read. */
+function AssistantProbe({ holder }: { holder: { registry: AssistantRegistry | null } }) {
+  holder.registry = useAssistantRegistry();
+  return null;
 }
 
 const notFound = () => Response.json({ error: { message: 'Not found.' } }, { status: 404 });
@@ -402,9 +413,11 @@ export function renderDriveApp({
   vi.stubGlobal('XMLHttpRequest', FakeXmlHttpRequest);
 
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  const holder: { registry: AssistantRegistry | null } = { registry: null };
   render(
     <QueryClientProvider client={createQueryClient()}>
       <PlatformProvider>
+        <AssistantProbe holder={holder} />
         <RouterProvider router={router} />
       </PlatformProvider>
     </QueryClientProvider>,
@@ -414,7 +427,13 @@ export function renderDriveApp({
   const requests = (method: string, prefix = '') =>
     sent.filter((request) => request.method === method && request.path.startsWith(prefix));
 
-  return { router, state, requests };
+  /** What the page tells the platform's assistant, and runs when it asks. */
+  const assistant = () => {
+    if (!holder.registry) throw new Error('No assistant registry.');
+    return holder.registry;
+  };
+
+  return { router, state, requests, assistant };
 }
 
 /** Where the relay reaches one item, or one of its operations. */
