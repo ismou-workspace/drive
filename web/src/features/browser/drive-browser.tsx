@@ -300,7 +300,7 @@ export function DriveBrowser({
       <Panel className={cn('flex-1', split && 'hidden md:block')}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: keys of the items it holds. */}
         <div className="flex h-full min-h-0 flex-col" onKeyDown={handleKeyDown}>
-          <div className="max-w-6xl shrink-0 px-(--frame-gutter) pt-8 pb-6">
+          <div className="shrink-0 px-(--frame-gutter) pt-8 pb-6">
             <Stack gap="sm">
               {breadcrumbs}
               <PageHeader
@@ -336,7 +336,7 @@ export function DriveBrowser({
               // Even where nothing can be added (no menu): a right-click beside picks nothing.
               onContextMenu={(event) => isBesideItems(event) && clearSelection()}
             >
-              <div className="max-w-6xl px-(--frame-gutter) pb-28">{renderBody()}</div>
+              <div className="px-(--frame-gutter) pb-28">{renderBody()}</div>
             </div>
           </EntityMenu>
         </div>
