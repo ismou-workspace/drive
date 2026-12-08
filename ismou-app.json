@@ -2,7 +2,7 @@
   "id": "drive",
   "name": "Drive",
   "description": "Files and folders, shared with the people you choose.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "icon": "icon.svg",
   "core": "0.11.0",
   "runtime": 1,
