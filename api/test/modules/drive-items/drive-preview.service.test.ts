@@ -1,3 +1,4 @@
+import type { EntityChangeInput } from '@ismou-workspace/app-server';
 import { createSilentLogger } from '@ismou-workspace/server-kit';
 import { describe, expect, it } from 'vitest';
 import { createDriveItemRepository } from '../../../src/modules/drive-items/drive-item.repository';
@@ -13,6 +14,7 @@ async function setUp(runPreview?: PreviewRunner) {
   const items = createDriveItemRepository(createDriveTestDatabase());
   const { storage, files } = createStorageStub();
   const previews = createPreviewStub();
+  const changes: EntityChangeInput[] = [];
   const content = await storage.upload({ file: new Blob(['hello']), visibility: 'private' });
   const thumbnail = await storage.upload({ file: pngFile('old.png'), visibility: 'private' });
   const id = items.create(
@@ -33,6 +35,11 @@ async function setUp(runPreview?: PreviewRunner) {
     appId: 'drive',
     items,
     storage,
+    changes: {
+      entity: async (change) => {
+        changes.push(change);
+      },
+    },
     runPreview: runPreview ?? previews.run,
     logger: createSilentLogger(),
   });
@@ -41,26 +48,30 @@ async function setUp(runPreview?: PreviewRunner) {
     if (!found) throw new Error('The file is gone.');
     return found;
   };
-  return { items, files, previews, service, record, thumbnailId: thumbnail.id };
+  return { items, files, previews, changes, service, record, thumbnailId: thumbnail.id };
 }
 
 describe('the drive preview service', () => {
-  it('keeps the picture answered as the thumbnail, dropping the old one', async () => {
-    const { previews, service, record, files, thumbnailId } = await setUp();
+  it('keeps the picture answered as the thumbnail, dropping the old one, and says so', async () => {
+    const { previews, changes, service, record, files, thumbnailId } = await setUp();
     previews.answerWith(() => new Response(pngFile('preview.png')));
 
     await service.preview(record());
 
+    expect(changes).toEqual([
+      { type: 'drive.item', ownerId: ADA, id: record().id, change: 'updated' },
+    ]);
     expect(record().thumbnailFileId).not.toBe(thumbnailId);
     expect(files.has(thumbnailId)).toBe(false);
     expect(files.get(record().thumbnailFileId ?? '')?.stored.contentType).toBe('image/webp');
   });
 
   it('keeps the thumbnail it had when no app previews the kind', async () => {
-    const { previews, service, record, files, thumbnailId } = await setUp();
+    const { previews, changes, service, record, files, thumbnailId } = await setUp();
 
     await service.preview(record());
 
+    expect(changes).toEqual([]);
     expect(previews.paths).toHaveLength(1);
     expect(record().thumbnailFileId).toBe(thumbnailId);
     expect(files.size).toBe(2);
@@ -81,7 +92,7 @@ describe('the drive preview service', () => {
   });
 
   it('drops a picture of a version replaced meanwhile', async () => {
-    const { items, previews, service, record, files, thumbnailId } = await setUp();
+    const { items, previews, changes, service, record, files, thumbnailId } = await setUp();
     const asked = record();
     previews.answerWith(() => {
       items.replaceContent(asked.id, { fileId: 'newer-version', size: 6 });
@@ -90,6 +101,7 @@ describe('the drive preview service', () => {
 
     await service.preview(asked);
 
+    expect(changes).toEqual([]);
     expect(record().thumbnailFileId).toBe(thumbnailId);
     expect(files.size).toBe(2);
   });

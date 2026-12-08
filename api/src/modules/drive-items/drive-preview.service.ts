@@ -1,4 +1,4 @@
-import type { CoreStorageClient } from '@ismou-workspace/app-server';
+import type { CoreChangesClient, CoreStorageClient } from '@ismou-workspace/app-server';
 import { CORE_API_PATHS, fillPath, isAcceptedImageType } from '@ismou-workspace/contracts';
 import {
   DRIVE_ITEM_ACTIONS,
@@ -33,6 +33,8 @@ export interface DrivePreviewServiceOptions {
   appId: string;
   items: Pick<DriveItemRepository, 'replaceThumbnail'>;
   storage: Pick<CoreStorageClient, 'upload' | 'delete'>;
+  /** Tells the pages showing the file that its picture changed (live updates). */
+  changes: Pick<CoreChangesClient, 'entity'>;
   runPreview: PreviewRunner;
   logger: Logger;
 }
@@ -47,6 +49,7 @@ export function createDrivePreviewService({
   appId,
   items,
   storage,
+  changes,
   runPreview,
   logger,
 }: DrivePreviewServiceOptions) {
@@ -62,6 +65,14 @@ export function createDrivePreviewService({
   async function keep(file: PreviewedFile & { fileId: string }, picture: Blob) {
     const stored = await storage.upload({ file: picture, visibility: 'private' });
     const set = items.replaceThumbnail(file.id, file.fileId, stored.id);
+    if (set) {
+      void changes.entity({
+        type: DRIVE_ITEM_TYPE_ID,
+        ownerId: file.ownerId,
+        id: file.id,
+        change: 'updated',
+      });
+    }
     const unused = set ? set.replaced : stored.id;
     if (unused) await storage.delete(unused).catch(() => undefined);
   }

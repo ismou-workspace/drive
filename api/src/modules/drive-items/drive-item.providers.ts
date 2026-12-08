@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { ProviderCall, ProviderInput, Providers } from '@ismou-workspace/app-server';
 import { MAX_STORED_FILE_BYTES, type ProviderEntity } from '@ismou-workspace/contracts';
 import {
@@ -70,6 +71,11 @@ function contentHeaders(record: DriveItemRecord, stored: Response): Headers {
   return headers;
 }
 
+/** Names the thumbnail stored, without telling its storage id: a new picture, a new version. */
+function thumbnailVersionOf(thumbnailFileId: string): string {
+  return createHash('sha256').update(thumbnailFileId).digest('base64url').slice(0, 16);
+}
+
 function dataOf(record: DriveItemRecord): DriveItem {
   return {
     kind: record.kind,
@@ -77,6 +83,9 @@ function dataOf(record: DriveItemRecord): DriveItem {
     contentType: record.contentType,
     size: record.size,
     hasThumbnail: record.thumbnailFileId !== null,
+    ...(record.thumbnailFileId !== null && {
+      thumbnailVersion: thumbnailVersionOf(record.thumbnailFileId),
+    }),
     hasFolders: record.hasFolders,
     trashedAt: record.trashedAt?.toISOString() ?? null,
     createdBy: record.createdBy,
@@ -133,6 +142,12 @@ export function createDriveItemProviders({
       contains: async (call, ancestor, itemId) =>
         ancestor.type === DRIVE_ITEM_TYPE_ID &&
         service().contains(call.ownerId, ancestor.id, itemId),
+      // The folders above it are in its path: one query, nearest first.
+      ancestors: async (call, itemId) =>
+        service()
+          .ancestors(call, itemId)
+          .map(({ id }) => ({ type: DRIVE_ITEM_TYPE_ID, id }))
+          .reverse(),
       create,
       update: async (call, itemId, { parentId, input }) => {
         const change = input ? parseOrRefuse(DriveItemUpdateSchema, await input.json()) : {};
@@ -154,7 +169,8 @@ export function createDriveItemProviders({
           expectMethod(request, 'GET');
           const response = await service().readThumbnail(call, itemId);
           return new Response(response.body, {
-            // Remade by every save (a preview from another app): never shown stale.
+            // Remade by every save (a preview from another app): never shown stale, whether or
+            // not the address names its version (`thumbnailVersion`).
             headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, no-cache' },
           });
         },

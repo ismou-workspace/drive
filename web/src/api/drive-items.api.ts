@@ -155,8 +155,12 @@ export function contentUrl(item: DriveEntity): string {
   return entityOperationUrl(entityTarget(item), DRIVE_ITEM_OPERATIONS.content);
 }
 
+/** Its version in the address: a new picture is a new address, never an older one cached. */
 export function thumbnailUrl(item: DriveEntity): string {
-  return entityOperationUrl(entityTarget(item), DRIVE_ITEM_OPERATIONS.thumbnail);
+  const url = entityOperationUrl(entityTarget(item), DRIVE_ITEM_OPERATIONS.thumbnail);
+  const version = item.data.thumbnailVersion;
+  if (!version) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}${new URLSearchParams({ v: version })}`;
 }
 
 /** The file's bytes, to make a copy of it elsewhere. */

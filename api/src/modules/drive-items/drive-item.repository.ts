@@ -46,9 +46,18 @@ export interface DriveItemRecord {
   updatedAt: Date;
 }
 
-/** The core storage files of removed items, to delete once the rows are gone. */
+/** An item a change of its folder reached too (trashed, restored or deleted along). */
+export interface PlacedItem {
+  id: string;
+  /** `null` at the top of its owner's drive. */
+  parentId: string | null;
+}
+
+/** The removed items, and their core storage files, to delete once the rows are gone. */
 export interface RemovedItems {
   count: number;
+  /** Every removed item, the subtree's root included. */
+  items: PlacedItem[];
   fileIds: string[];
 }
 
@@ -144,8 +153,11 @@ const toRecord = (row: DriveItemRow, hasFolders: boolean): DriveItemRecord => ({
   updatedAt: row.updatedAt,
 });
 
-const removedOf = (rows: Pick<DriveItemRow, 'fileId' | 'thumbnailFileId'>[]): RemovedItems => ({
+const removedOf = (
+  rows: Pick<DriveItemRow, 'id' | 'parentId' | 'fileId' | 'thumbnailFileId'>[],
+): RemovedItems => ({
   count: rows.length,
+  items: rows.map(({ id, parentId }) => ({ id, parentId })),
   fileIds: rows.flatMap((row) => [row.fileId, row.thumbnailFileId]).filter((id) => id !== null),
 });
 
@@ -452,24 +464,33 @@ export function createDriveItemRepository(database: DriveDatabase) {
       });
     },
 
-    /** Puts the item in the trash, everything below it with it. */
-    trash(record: DriveItemRecord, accountId: string): void {
-      database.transaction((transaction) => {
+    /**
+     * Puts the item in the trash, everything below it with it. Returns the items below it that
+     * were live until then.
+     */
+    trash(record: DriveItemRecord, accountId: string): PlacedItem[] {
+      return database.transaction((transaction) => {
+        const below = transaction
+          .select({ id: driveItems.id, parentId: driveItems.parentId })
+          .from(driveItems)
+          .where(and(inSubtree(record.path), live, ne(driveItems.id, record.id)))
+          .all();
         transaction
           .update(driveItems)
           .set({ trashedAt: new Date(), trashedByAccountId: accountId })
           .where(eq(driveItems.id, record.id))
           .run();
         transaction.update(driveItems).set({ inTrash: true }).where(inSubtree(record.path)).run();
+        return below;
       });
     },
 
     /**
      * Takes the item out of the trash, with what it holds, except what was moved to the trash
-     * by itself before: that stays there.
+     * by itself before: that stays there. Returns the items below it restored with it.
      */
-    restore(record: DriveItemRecord): void {
-      database.transaction((transaction) => {
+    restore(record: DriveItemRecord): PlacedItem[] {
+      return database.transaction((transaction) => {
         const trashedInside = transaction
           .select({ path: driveItems.path })
           .from(driveItems)
@@ -482,25 +503,28 @@ export function createDriveItemRepository(database: DriveDatabase) {
           )
           .all();
         const subtree = transaction
-          .select({ id: driveItems.id, path: driveItems.path })
+          .select({ id: driveItems.id, parentId: driveItems.parentId, path: driveItems.path })
           .from(driveItems)
           .where(inSubtree(record.path))
           .all();
-        const restored = subtree
-          .filter(({ path }) => !trashedInside.some((trashed) => isWithin(path, trashed.path)))
-          .map(({ id }) => id);
+        const restored = subtree.filter(
+          ({ path }) => !trashedInside.some((trashed) => isWithin(path, trashed.path)),
+        );
         transaction
           .update(driveItems)
           .set({ trashedAt: null, trashedByAccountId: null })
           .where(eq(driveItems.id, record.id))
           .run();
-        for (const ids of chunks(restored)) {
+        for (const ids of chunks(restored.map(({ id }) => id))) {
           transaction
             .update(driveItems)
             .set({ inTrash: false })
             .where(inArray(driveItems.id, ids))
             .run();
         }
+        return restored
+          .filter(({ id }) => id !== record.id)
+          .map(({ id, parentId }) => ({ id, parentId }));
       });
     },
 
@@ -508,7 +532,12 @@ export function createDriveItemRepository(database: DriveDatabase) {
     deleteTree(record: DriveItemRecord): RemovedItems {
       return database.transaction((transaction) => {
         const rows = transaction
-          .select({ fileId: driveItems.fileId, thumbnailFileId: driveItems.thumbnailFileId })
+          .select({
+            id: driveItems.id,
+            parentId: driveItems.parentId,
+            fileId: driveItems.fileId,
+            thumbnailFileId: driveItems.thumbnailFileId,
+          })
           .from(driveItems)
           .where(inSubtree(record.path))
           .all();
@@ -521,7 +550,12 @@ export function createDriveItemRepository(database: DriveDatabase) {
     deleteOwnedBy(ownerId: string): RemovedItems {
       return database.transaction((transaction) => {
         const rows = transaction
-          .select({ fileId: driveItems.fileId, thumbnailFileId: driveItems.thumbnailFileId })
+          .select({
+            id: driveItems.id,
+            parentId: driveItems.parentId,
+            fileId: driveItems.fileId,
+            thumbnailFileId: driveItems.thumbnailFileId,
+          })
           .from(driveItems)
           .where(eq(driveItems.ownerId, ownerId))
           .all();

@@ -92,11 +92,13 @@ export function createDriveApp({
     items,
     storage: fileStorage,
     activity: activity ?? platform.activity,
+    changes: platform.changes,
     thumbnails: createDriveThumbnailService({ ffmpegPath, logger: logger ?? createSilentLogger() }),
     previews: createDrivePreviewService({
       appId: driveManifest.id,
       items,
       storage: fileStorage,
+      changes: platform.changes,
       runPreview: runPreview ?? ((path, init) => platform.core.asApp(path, init)),
       logger: logger ?? createSilentLogger(),
     }),

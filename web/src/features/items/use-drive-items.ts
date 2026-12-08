@@ -200,7 +200,14 @@ export function useKindTemplate(newKind: NewFileKind | undefined) {
   const locale = useLocale();
   const kind = newKind?.kind;
   return useQuery({
-    queryKey: ['drive', 'kind-template', kind?.appId, kind?.kind, locale],
+    // Under the type's kinds: an app changing (its templates with it) refreshes it.
+    queryKey: [
+      ...entityQueryKeys.kinds(DRIVE_ITEM_TYPE_ID),
+      'template',
+      kind?.appId,
+      kind?.kind,
+      locale,
+    ],
     queryFn: ({ signal }) =>
       fetchKindTemplate(DRIVE_ITEM_TYPE_ID, kind?.appId ?? '', kind?.kind ?? '', locale, signal),
     enabled: kind !== undefined,

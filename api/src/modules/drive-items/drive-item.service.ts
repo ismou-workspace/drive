@@ -1,8 +1,10 @@
 import type {
   CoreActivityClient,
+  CoreChangesClient,
   CoreStorageClient,
   ProviderCall,
 } from '@ismou-workspace/app-server';
+import type { ReportedEntityChange } from '@ismou-workspace/contracts';
 import {
   DRIVE_ITEM_TYPE_ID,
   DRIVE_RECENT_LIMIT,
@@ -17,6 +19,7 @@ import type {
   DriveItemRecord,
   DriveItemRepository,
   NewTreeNode,
+  PlacedItem,
   RemovedItems,
 } from './drive-item.repository';
 import { freeName, nameKey } from './drive-item-name';
@@ -75,6 +78,11 @@ export interface DriveItemServiceOptions {
   storage: Pick<CoreStorageClient, 'upload' | 'read' | 'delete'>;
   /** Reports to the core's activity log (fire and forget). */
   activity: Pick<CoreActivityClient, 'record'>;
+  /**
+   * Reports what changes beyond the item the core wrote (live updates, fire and forget): a
+   * copy, what a folder held when it was trashed, restored or deleted.
+   */
+  changes: Pick<CoreChangesClient, 'entity'>;
   /** The thumbnails the drive makes itself (pictures, videos). */
   thumbnails: Pick<DriveThumbnailService, 'handles' | 'make'>;
   /** Pictures of the files other apps preview, made in the background. */
@@ -91,6 +99,7 @@ export function createDriveItemService({
   items,
   storage,
   activity,
+  changes,
   previews,
   thumbnails,
 }: DriveItemServiceOptions) {
@@ -169,6 +178,20 @@ export function createDriveItemService({
     return (
       picture && storage.upload({ file: picture, visibility: 'private' }).catch(() => undefined)
     );
+  }
+
+  /**
+   * Tells who reaches them that the items below the one the core wrote changed with it: whoever
+   * holds a share on one of them, and not on what lies above, hears of it so.
+   */
+  function reportBelow(
+    ownerId: string,
+    below: readonly PlacedItem[],
+    change: ReportedEntityChange,
+  ) {
+    for (const { id, parentId } of below) {
+      void changes.entity({ type: DRIVE_ITEM_TYPE_ID, ownerId, id, change, parentId });
+    }
   }
 
   /** A stored copy of a stored file (a copied item's content or thumbnail). */
@@ -439,12 +462,20 @@ export function createDriveItemService({
         accountId: call.actorId,
         details: { itemId, copyId, ownerId: call.ownerId, count: nodes.length },
       });
+      // The core reports the item copied; the copy, with all it holds, is new where it landed.
+      void changes.entity({
+        type: DRIVE_ITEM_TYPE_ID,
+        ownerId: call.ownerId,
+        id: copyId,
+        change: 'created',
+        parentId,
+      });
       return copyId;
     },
 
     /** Moves it to the trash, with everything below it: hidden everywhere, restorable. */
     trash(call: ProviderCall, itemId: string): void {
-      items.trash(getLiveItem(call, itemId), call.actorId);
+      reportBelow(call.ownerId, items.trash(getLiveItem(call, itemId), call.actorId), 'updated');
     },
 
     /**
@@ -465,13 +496,18 @@ export function createDriveItemService({
       }
       const name = freeName(record.name, items.takenNames(record.ownerId, record.parentId));
       if (name !== record.name) items.rename(itemId, name);
-      items.restore(record);
+      reportBelow(call.ownerId, items.restore(record), 'updated');
     },
 
     /** For good, with everything below it and their stored files. */
     async delete(call: ProviderCall, itemId: string): Promise<void> {
       const record = getItem(call, itemId);
       const removed = items.deleteTree(record);
+      reportBelow(
+        call.ownerId,
+        removed.items.filter(({ id }) => id !== itemId),
+        'deleted',
+      );
       void activity.record({
         level: 'info',
         action: 'drive:item-deleted',

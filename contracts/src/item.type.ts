@@ -46,6 +46,12 @@ export const DriveItemSchema = z.object({
   size: z.int().nonnegative().nullable(),
   /** A small picture of the file answers its `thumbnail` operation. */
   hasThumbnail: z.boolean(),
+  /**
+   * Changes with the picture (a new version's, a preview drawn later): a client adds it to the
+   * thumbnail's address (`?v=`), so that no cache shows an older one. Left out by providers whose
+   * pictures never change, and when there is none.
+   */
+  thumbnailVersion: z.string().min(1).optional(),
   /** Folders only: it holds at least one folder outside the trash (a tree can unfold it). */
   hasFolders: z.boolean(),
   /**
@@ -285,7 +291,7 @@ export function driveItemKind(
 
 export const driveItemType = defineEntityType({
   id: DRIVE_ITEM_TYPE_ID,
-  version: 3,
+  version: 4,
   parent: DRIVE_ITEM_TYPE_ID,
   titleFields: ['name'],
   data: DriveItemSchema,
