@@ -11,8 +11,8 @@ const require = createRequire(import.meta.url);
 const APP_FOLDER = resolve(import.meta.dirname, '../..');
 
 describe('the package file', () => {
-  // Before its first release, it names no runtime nor bundle yet.
-  const source = AppPackageSchema.partial({ runtime: true, bundle: true }).parse(
+  // The core it is built for, always; its format, runtime and bundle once released.
+  const source = AppPackageSchema.partial({ format: true, runtime: true, bundle: true }).parse(
     JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8')),
   );
 

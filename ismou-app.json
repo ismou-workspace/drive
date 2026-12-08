@@ -2,8 +2,9 @@
   "id": "drive",
   "name": "Drive",
   "description": "Files and folders, shared with the people you choose.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "icon": "icon.svg",
+  "core": "0.11.0",
   "runtime": 1,
   "bundle": {
     "url": "https://github.com/ismou-workspace/drive/releases/download/v0.6.0/ismou-drive-0.6.0.tar.gz",
