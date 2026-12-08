@@ -1,17 +1,9 @@
 import { entityKey } from '@ismou-workspace/app-react';
 import {
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   EntityMenu,
-  type EntityMenuAction,
   EntityMenuButton,
-  type EntityMenuChoice,
   ErrorAlert,
-  Fab,
   PageHeader,
   Panel,
   RowListSkeleton,
@@ -23,7 +15,7 @@ import {
 } from '@ismou-workspace/ui';
 import { ListBulletsIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import type * as React from 'react';
-import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useMessages } from '../../translations';
 import { useDriveAssistant } from '../assistant/use-drive-assistant';
 import { DriveItemDetails } from '../details/drive-item-details';
@@ -37,46 +29,6 @@ import { ENTRY_SELECTOR, ITEM_SELECTOR } from './drive-item-focus';
 import { DriveItemGrid } from './drive-item-grid';
 import { DriveItemList } from './drive-item-list';
 import { useNewItemActions } from './use-new-item-actions';
-
-/**
- * The "New" button, opening the same actions as a right-click of the list. Being "New" itself,
- * it lists the choices of the list's "New" submenu (a folder, the kinds of files apps create) at
- * its top.
- */
-function NewItemFab({ actions }: { actions: readonly EntityMenuAction[] }) {
-  const t = useMessages();
-  const [create, ...uploads] = actions;
-  const creations: EntityMenuChoice[] =
-    create?.choices ??
-    (create?.onSelect
-      ? [{ id: create.id, label: create.label, icon: create.icon, onSelect: create.onSelect }]
-      : []);
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Fab label={t.browser.new} extended />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="top" className="w-52">
-        {creations.map((choice) => (
-          <Fragment key={choice.id}>
-            {choice.startsGroup && <DropdownMenuSeparator />}
-            <DropdownMenuItem onSelect={choice.onSelect}>
-              {choice.icon}
-              {choice.label}
-            </DropdownMenuItem>
-          </Fragment>
-        ))}
-        <DropdownMenuSeparator />
-        {uploads.map((action) => (
-          <DropdownMenuItem key={action.id} onSelect={action.onSelect}>
-            {action.icon}
-            {action.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 /**
  * The picked items, floating at the bottom of the list: how many, and their menu (the same as a
@@ -341,10 +293,6 @@ export function DriveBrowser({
           </EntityMenu>
         </div>
         <ItemsSelectionBar />
-        {newItems.actions.length > 0 && !selecting && (
-          // Pasting is a right-click's, or Ctrl/⌘ + V: the button only creates.
-          <NewItemFab actions={newItems.actions.filter((action) => action.id !== 'paste')} />
-        )}
         {newItems.pickers}
       </Panel>
       {openItemKey && (

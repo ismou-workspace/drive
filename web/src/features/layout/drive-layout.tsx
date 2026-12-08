@@ -9,6 +9,7 @@ import { LockIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from 'react-router';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
+import { NewItemAction } from '../browser/new-item-action';
 import { DriveProvidersProvider } from '../items/drive-providers';
 import { DriveSearch } from '../search/drive-search';
 import { UploadIndicator } from '../uploads/upload-indicator';
@@ -46,6 +47,7 @@ function DriveFrame() {
         appName={t.drive.appName}
         apps={apps}
         brandLink={<Link to={DRIVE_WEB_PATHS.home} />}
+        action={canWrite ? <NewItemAction /> : undefined}
         search={<DriveSearch />}
         navigation={<DriveNavigation />}
         sidebarFooter={

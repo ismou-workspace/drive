@@ -138,8 +138,12 @@ describe('creating files of the kinds apps support', () => {
     });
 
     // Once the folder is known to take new items.
-    await screen.findByRole('button', { name: 'New' });
-    fireEvent.contextMenu(screen.getByText('This folder is empty'));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: 'New' }) as HTMLButtonElement).disabled).toBe(
+        false,
+      ),
+    );
+    fireEvent.contextMenu(await screen.findByText('This folder is empty'));
     const menu = await screen.findByRole('menu', { name: 'Add to Projects' });
     fireEvent.keyDown(within(menu).getByRole('menuitem', { name: 'New' }), { key: 'ArrowRight' });
     const document = await screen.findByRole('menuitem', { name: 'Document' });
