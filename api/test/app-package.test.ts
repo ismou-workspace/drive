@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { AppPackageSchema } from '@ismou-workspace/contracts';
+import { AppPackageSourceSchema, PACKED_FIELDS } from '@ismou-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 import { driveManifest } from '../src/drive.manifest';
 
@@ -11,10 +11,10 @@ const require = createRequire(import.meta.url);
 const APP_FOLDER = resolve(import.meta.dirname, '../..');
 
 describe('the package file', () => {
-  // The core it is built for, always; its format, runtime and bundle once released.
-  const source = AppPackageSchema.partial({ format: true, runtime: true, bundle: true }).parse(
-    JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8')),
-  );
+  // What is written by hand: each release adds its format, platform, runtime and bundle.
+  const written = JSON.parse(readFileSync(resolve(APP_FOLDER, 'ismou-app.json'), 'utf8'));
+  for (const field of PACKED_FIELDS) delete written[field];
+  const source = AppPackageSourceSchema.parse(written);
 
   it('describes this app, and ships its icon', () => {
     expect(source.id).toBe(driveManifest.id);
