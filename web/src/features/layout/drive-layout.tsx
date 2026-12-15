@@ -6,7 +6,7 @@ import {
 } from '@ismou-workspace/app-react';
 import { AppFrame, DriveAppIcon, FileDropZone, SidebarNavNote, Stack } from '@ismou-workspace/ui';
 import { LockIcon } from '@phosphor-icons/react';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
 import { NewItemAction } from '../browser/new-item-action';
@@ -35,36 +35,42 @@ function DriveFrame() {
   const apps = useLauncherApps();
   const destination = useUploadDestination();
   const { uploads, upload } = useUploads();
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
 
   return (
-    <FileDropZone
-      label={destination && t.navigation.dropToUpload(destination.name)}
-      disabled={!destination}
-      onDrop={(files) => destination && upload(files, destination)}
-    >
-      <AppFrame
-        appIcon={<DriveAppIcon />}
-        appName={t.drive.appName}
-        apps={apps}
-        brandLink={<Link to={DRIVE_WEB_PATHS.home} />}
-        action={canWrite ? <NewItemAction /> : undefined}
-        search={<DriveSearch />}
-        navigation={<DriveNavigation />}
-        sidebarFooter={
-          (uploads.length > 0 || !canWrite) && (
-            <Stack gap="sm">
-              <UploadIndicator />
-              {!canWrite && <ReadOnlyNotice />}
-            </Stack>
-          )
-        }
-        account={<AppAccountMenu />}
-        assistant={<AssistantDock />}
-        layout="panels"
+    <>
+      <FileDropZone
+        label={destination && t.navigation.dropToUpload(destination.name)}
+        disabled={!destination}
+        onDrop={(files) => destination && upload(files, destination)}
       >
-        <Outlet />
-      </AppFrame>
-    </FileDropZone>
+        <AppFrame
+          appIcon={<DriveAppIcon />}
+          appName={t.drive.appName}
+          apps={apps}
+          brandLink={<Link to={DRIVE_WEB_PATHS.home} />}
+          action={canWrite ? <NewItemAction /> : undefined}
+          search={<DriveSearch />}
+          navigation={<DriveNavigation />}
+          sidebarFooter={
+            (uploads.length > 0 || !canWrite) && (
+              <Stack gap="sm">
+                <UploadIndicator />
+                {!canWrite && <ReadOnlyNotice />}
+              </Stack>
+            )
+          }
+          account={<AppAccountMenu />}
+          pageKey={pathname}
+          pageDirection={navigation === 'POP' ? 'back' : 'forward'}
+          layout="panels"
+        >
+          <Outlet />
+        </AppFrame>
+      </FileDropZone>
+      <AssistantDock />
+    </>
   );
 }
 
