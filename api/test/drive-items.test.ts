@@ -213,6 +213,31 @@ describe('files', () => {
     expect([second.data.name, fromFolder.data.name]).toEqual(['Report (2).pdf', 'scan.pdf']);
   });
 
+  it('names a downloaded file by its exact name, even beyond ASCII', async () => {
+    const test = createDriveTest();
+    const report = await test.uploadFile(ada, textFile('Rapport "été".txt'));
+
+    const disposition = (await test.content(ada, report.id)).headers.get('content-disposition');
+
+    expect(disposition).toBe(
+      `attachment; filename="Rapport __t__.txt"; filename*=UTF-8''${encodeURIComponent('Rapport "été".txt')}`,
+    );
+  });
+
+  it('refuses the operations of another method, a malformed copy and a version not multipart', async () => {
+    const test = createDriveTest();
+    const file = await test.uploadFile(ada, textFile('a.txt'));
+    const operation = (method: string, name: string, body?: unknown) =>
+      test.call(ada, method, operationPath(file.id, name), { body, permission: 'write' });
+
+    expect((await operation('GET', DRIVE_ITEM_OPERATIONS.trash)).status).toBe(405);
+    expect((await operation('POST', DRIVE_ITEM_OPERATIONS.copy, { parentId: 12 })).status).toBe(
+      400,
+    );
+    expect((await operation('PUT', DRIVE_ITEM_OPERATIONS.replaceContent, {})).status).toBe(415);
+    expect(namesOf(await test.list(ada))).toEqual(['a.txt']);
+  });
+
   it('refuses a multipart creation without a file', async () => {
     const test = createDriveTest();
     const form = new FormData();

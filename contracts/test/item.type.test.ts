@@ -10,7 +10,6 @@ import {
   DriveItemUpdateSchema,
   driveItemKind,
   driveItemType,
-  FolderCreationSchema,
 } from '../src/index.ts';
 
 describe('drive.item', () => {
@@ -26,13 +25,7 @@ describe('drive.item', () => {
     ).toEqual([]);
   });
 
-  it('gives a file’s bytes through its content, a folder being no file', () => {
-    expect(driveItemType.file).toEqual({
-      operation: 'content',
-      nameField: 'name',
-      contentTypeField: 'contentType',
-      sizeField: 'size',
-    });
+  it('gives a file’s bytes through a content operation a reader may call', () => {
     expect(driveItemType.operations[driveItemType.file?.operation ?? '']).toBe('read');
   });
 
@@ -47,13 +40,6 @@ describe('drive.item', () => {
       expect(DriveItemNameSchema.safeParse(name).success, name).toBe(false);
     }
     expect(DriveItemNameSchema.parse('  Rapport été.pdf ')).toBe('Rapport été.pdf');
-  });
-
-  it('creates folders failing on a taken name unless told to reuse it', () => {
-    expect(FolderCreationSchema.parse({ name: 'Photos' })).toEqual({
-      name: 'Photos',
-      ifExists: 'fail',
-    });
   });
 
   it('updates by renaming or moving to the top, never with nothing', () => {

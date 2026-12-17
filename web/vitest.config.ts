@@ -7,6 +7,7 @@ export default defineConfig({
     // again for each file took most of the time.
     pool: 'threads',
     isolate: false,
+    setupFiles: ['./test/support/setup.ts'],
     // The platform packages: the design system imports its pictures (SVG files), which Vite
     // resolves and Node does not.
     server: { deps: { inline: [/@ismou-workspace\//] } },
