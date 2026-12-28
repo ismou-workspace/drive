@@ -3,5 +3,12 @@
   "name": "Drive",
   "description": "Files and folders, shared with the people you choose.",
   "version": "1.0.0",
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "format": 1,
+  "platform": "1.0.0",
+  "runtime": 1,
+  "bundle": {
+    "url": "https://github.com/ismou-workspace/drive/releases/download/v1.0.0/ismou-drive-1.0.0.tar.gz",
+    "sha256": "8300f051db52ad2be160e4eedc427af1edb53f631b534a87fadc71539d020e83"
+  }
 }
