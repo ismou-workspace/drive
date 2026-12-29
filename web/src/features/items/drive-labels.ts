@@ -56,11 +56,14 @@ export function daysAgo(date: Date, now: Date): number {
   return Math.round((day(now) - day(date)) / 86_400_000);
 }
 
-/** "Today", "Yesterday", "Tuesday", "12 August", with the year when it isn't this one. */
+/**
+ * "Today", "Yesterday", "Tuesday", "12 August", with the year when it isn't this one. `locale` is
+ * the one for dates: `useFormatLocale()`, not the texts' language.
+ */
 export function formatDay(
   iso: string | null,
   t: DriveMessages,
-  locale: Locale,
+  locale: string,
   now = new Date(),
 ): string {
   if (!iso) return '';
@@ -80,7 +83,7 @@ export function formatDay(
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function formatDateTime(iso: string | null, locale: Locale): string {
+export function formatDateTime(iso: string | null, locale: string): string {
   if (!iso) return '';
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(
     new Date(iso),
@@ -128,7 +131,7 @@ export interface Group<T> {
 export function groupByPeriod(
   items: readonly DriveEntity[],
   t: DriveMessages,
-  locale: Locale,
+  locale: string,
   now = new Date(),
 ): Group<DriveEntity>[] {
   const month = new Intl.DateTimeFormat(locale, { month: 'long' });

@@ -1,5 +1,5 @@
 import { type EntitySource, useAppSession } from '@ismou-workspace/app-react';
-import { Button, Dialog, PickCircle, Row, Skeleton } from '@ismou-workspace/ui';
+import { Button, Dialog, Row, Skeleton, Tick } from '@ismou-workspace/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { listFolder, listItems } from '../../api/drive-items.api';
@@ -75,7 +75,14 @@ function TreeNode({
         current={chosen === key}
         {...(!taken && { onOpen: pick })}
         end={
-          <PickCircle checked={chosen === key} label={to.name} disabled={taken} onClick={pick} />
+          <Tick
+            type="radio"
+            name="move-destination"
+            aria-label={to.name}
+            checked={chosen === key}
+            disabled={taken}
+            onChange={pick}
+          />
         }
         className={INDENT[Math.min(level, INDENT.length - 1)]}
       />

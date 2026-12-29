@@ -1,5 +1,5 @@
 import { useAppSession } from '@ismou-workspace/app-react';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import { Button, Dialog, Empty } from '@ismou-workspace/ui';
 import { Versions } from '@ismou-workspace/ui/editor';
 import { useQuery } from '@tanstack/react-query';
@@ -20,6 +20,7 @@ export interface VersionsDialogProps {
 export default function VersionsDialog({ item, onClose, onRestore }: VersionsDialogProps) {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const { account } = useAppSession();
   const list = useQuery({
     queryKey: ['entities', 'drive.item', 'versions', item.providerId, item.ownerId, item.id],
@@ -63,7 +64,7 @@ export default function VersionsDialog({ item, onClose, onRestore }: VersionsDia
         <Versions
           versions={versions.map((one) => ({
             id: String(one.version),
-            when: formatDateTime(one.createdAt, locale),
+            when: formatDateTime(one.createdAt, dates),
             detail: t.versions.detail(
               one.createdBy.accountId === account.id
                 ? t.labels.you

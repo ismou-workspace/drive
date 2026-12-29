@@ -1,5 +1,5 @@
 import { entityKey, useAppSession } from '@ismou-workspace/app-react';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { Button, IconButton, type MenuItem, Viewer, type ViewerItem } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
 import { ArrowCounterClockwiseIcon, UserPlusIcon } from '@phosphor-icons/react';
@@ -37,7 +37,7 @@ export function DriveViewer({
   actions?: ViewerActions;
 }) {
   const t = useMessages();
-  const locale = useLocale();
+  const dates = useFormatLocale();
   const { account } = useAppSession();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
@@ -113,7 +113,7 @@ export function DriveViewer({
           : t.head.levels.view;
       return t.viewer.sharedBy(owners(item.ownerId) ?? t.frame.someone, level);
     }
-    const day = formatDay(item.updatedAt ?? item.createdAt, t, locale);
+    const day = formatDay(item.updatedAt ?? item.createdAt, t, dates);
     return item.access.permissions.includes('write') ? day : `${day}, ${t.viewer.readOnly}`;
   };
 
@@ -130,11 +130,12 @@ export function DriveViewer({
       if (failed === key) return <FailedBody onRetry={() => setFailed(undefined)} />;
       if (family === 'photo' || family === 'video' || family === 'audio') return undefined;
       if (family === 'pdf') return <PdfBody item={item} />;
-      if (family === 'code') return <TextBody item={item} markdown={false} />;
+      if (family === 'code') return <TextBody item={item} format="code" />;
       if (family === 'archive') return <ArchiveBody item={item} />;
-      if (/\.(md|markdown)$/i.test(item.data.name)) return <TextBody item={item} markdown />;
+      if (/\.(md|markdown)$/i.test(item.data.name))
+        return <TextBody item={item} format="markdown" />;
       if (family === 'document' && type === 'text/plain') {
-        return <TextBody item={item} markdown={false} />;
+        return <TextBody item={item} format="text" />;
       }
       if (family === 'document' || family === 'spreadsheet' || family === 'presentation') {
         return (

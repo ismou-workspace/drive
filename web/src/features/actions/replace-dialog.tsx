@@ -1,5 +1,5 @@
 import { MAX_STORED_FILE_BYTES } from '@ismou-workspace/contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import { Button, Dialog, useFilePicker } from '@ismou-workspace/ui';
 import { useState } from 'react';
 import { useMessages } from '../../translations';
@@ -20,6 +20,7 @@ export function ReplaceDialog({
 }) {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const [file, setFile] = useState<File>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -66,7 +67,7 @@ export function ReplaceDialog({
             {formatBytes(file.size, t, locale)},{' '}
             {t.replace.replaces(
               formatBytes(item.data.size ?? 0, t, locale),
-              formatDay(item.updatedAt ?? item.createdAt, t, locale),
+              formatDay(item.updatedAt ?? item.createdAt, t, dates),
             )}
           </span>
           <Button size="small" onClick={picker.open}>

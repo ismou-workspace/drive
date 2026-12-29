@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   describeContents,
   formatBytes,
+  formatDateTime,
   formatDay,
   groupByPeriod,
   sortItems,
@@ -93,5 +94,14 @@ describe('the answers of several sources', () => {
     ];
     expect(cutoffOf(items, 2)).toBe(at(2026, 8, 10));
     expect(cutoffOf(items, 3)).toBeUndefined();
+  });
+});
+
+describe('the dates of English', () => {
+  it('are day first and on 24 hours, in the locale for dates', () => {
+    const text = formatDateTime(at(2026, 8, 20, 17, 0), 'en-GB');
+    expect(text).toContain('17:00');
+    expect(text).not.toMatch(/PM|AM/);
+    expect(text.indexOf('20')).toBeLessThan(text.indexOf('August'));
   });
 });

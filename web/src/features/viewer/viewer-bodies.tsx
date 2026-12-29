@@ -1,5 +1,5 @@
 import { useLocale } from '@ismou-workspace/translations/react';
-import { Button, buttonStyles, CodeBlock, KindIcon, Skeleton, Spinner } from '@ismou-workspace/ui';
+import { Button, buttonStyles, KindIcon, Sheet, Skeleton, Spinner } from '@ismou-workspace/ui';
 import { ApiError } from '@ismou-workspace/web-kit';
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense } from 'react';
@@ -48,24 +48,35 @@ function useText(item: DriveEntity) {
   });
 }
 
-export function TextBody({ item, markdown }: { item: DriveEntity; markdown: boolean }) {
+/** A text on its sheet: prose as it is written, code in monospace, markdown rendered. */
+export function TextBody({
+  item,
+  format,
+}: {
+  item: DriveEntity;
+  format: 'text' | 'code' | 'markdown';
+}) {
   const t = useMessages();
   const text = useText(item);
   if (text.isError) return <FailedBody onRetry={() => void text.refetch()} />;
   if (text.data === undefined) return loading;
   return (
-    <div className={`${sheet} grid gap-3`}>
+    <div className="grid w-full max-w-170 gap-3 self-start">
       {(item.data.size ?? 0) > TEXT_LIMIT && (
         <p className="text-grey text-small">{t.viewer.firstMegabyte}</p>
       )}
-      {markdown ? (
+      {format === 'markdown' ? (
         <Suspense fallback={loading}>
-          <div data-surface className="rounded-box bg-white p-7">
+          <Sheet>
             <RichText>{text.data}</RichText>
-          </div>
+          </Sheet>
         </Suspense>
+      ) : format === 'code' ? (
+        <Sheet>
+          <pre>{text.data}</pre>
+        </Sheet>
       ) : (
-        <CodeBlock code={text.data} />
+        <Sheet className="whitespace-pre-wrap">{text.data}</Sheet>
       )}
     </div>
   );
@@ -90,7 +101,7 @@ export function ArchiveBody({ item }: { item: DriveEntity }) {
   if (!entries.data) return <Skeleton className={`${sheet} h-64 rounded-box`} />;
   const rest = entries.data.total - entries.data.entries.length;
   return (
-    <div data-surface className={`${sheet} grid gap-1 rounded-box bg-white p-4`}>
+    <Sheet className="grid gap-1">
       <ul className="grid gap-1">
         {entries.data.entries.map((entry) => (
           <li key={entry.path} className="flex items-center gap-3">
@@ -100,7 +111,7 @@ export function ArchiveBody({ item }: { item: DriveEntity }) {
         ))}
       </ul>
       {rest > 0 && <p className="text-grey text-small">{t.viewer.more(rest)}</p>}
-    </div>
+    </Sheet>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useGivenShares, usePageContext } from '@ismou-workspace/app-react';
 import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import { Button, Display, FilterTags, Spinner } from '@ismou-workspace/ui';
 import { useEffect, useRef } from 'react';
 import { ONLY_FAMILIES, useDisplay } from '../features/display/use-display';
@@ -43,6 +43,7 @@ function Sentinel({ onSeen }: { onSeen: () => void }) {
 export function RecentPage() {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const display = useDisplay({ only: true, sources: true });
   const sharedByYou = display.only === 'shared-by-you';
   const files = useFiles({
@@ -66,7 +67,7 @@ export function RecentPage() {
   const items = all.filter(display.shows);
   const groups =
     display.sort === 'updated' && !sharedByYou
-      ? groupByPeriod(items, t, locale)
+      ? groupByPeriod(items, t, dates)
       : [{ id: 'all', items }];
   const pending = sharedByYou ? byKey.pending : files.query.isPending;
   const failed = !sharedByYou && files.query.isError;

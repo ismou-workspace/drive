@@ -1,6 +1,6 @@
 import { entityKey, sourceOf, useAppSession, useGivenShares } from '@ismou-workspace/app-react';
 import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import { Button, Dialog, Facts } from '@ismou-workspace/ui';
 import { DownloadSimpleIcon, PencilSimpleIcon, UsersIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
@@ -85,6 +85,7 @@ function OneDetails({
 }: DetailsDialogProps & { item: DriveEntity }) {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const { account } = useAppSession();
   const { sources } = useProviders();
   const given = useGivenShares(DRIVE_ITEM_TYPE_ID).get(entityKey(item)) ?? [];
@@ -142,11 +143,11 @@ function OneDetails({
     ...(by && by !== item.ownerId
       ? [{ id: 'by', name: t.details.addedBy, value: names(by) ?? t.details.another }]
       : []),
-    { id: 'created', name: t.details.created, value: formatDateTime(item.createdAt, locale) },
+    { id: 'created', name: t.details.created, value: formatDateTime(item.createdAt, dates) },
     {
       id: 'modified',
       name: t.details.modified,
-      value: formatDateTime(item.updatedAt, locale),
+      value: formatDateTime(item.updatedAt, dates),
     },
     ...(item.data.version && item.data.version > 1
       ? [
@@ -157,7 +158,7 @@ function OneDetails({
               <>
                 {t.details.versionValue(
                   item.data.version,
-                  formatDay(item.data.contentChangedAt ?? item.updatedAt, t, locale).toLowerCase(),
+                  formatDay(item.data.contentChangedAt ?? item.updatedAt, t, dates).toLowerCase(),
                 )}
                 {onVersions && (
                   <Button size="small" onClick={onVersions}>

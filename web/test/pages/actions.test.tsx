@@ -205,3 +205,20 @@ describe('carrying a thing', () => {
     fireEvent.mouseUp(document);
   });
 });
+
+describe('moving', () => {
+  it('offers each folder as a radio, and the one chosen is checked', async () => {
+    renderDriveApp({
+      path: '/my-drive',
+      items: [item('Trips', { id: 'trips' }), item('Photos', { id: 'photos' })],
+    });
+    await choose(/Trips/, 'Move');
+    const dialog = await screen.findByRole('dialog');
+    const photos = (await within(dialog).findByRole('radio', {
+      name: 'Photos',
+    })) as HTMLInputElement;
+    expect(photos.checked).toBe(false);
+    fireEvent.click(photos);
+    expect(photos.checked).toBe(true);
+  });
+});

@@ -1,10 +1,11 @@
 import { entityKey, sourceOf, useAppSession, useGivenShares } from '@ismou-workspace/app-react';
 import { DRIVE_ITEM_TYPE_ID, type DriveCover } from '@ismou-workspace/drive-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale } from '@ismou-workspace/translations/react';
 import {
   type FileEntry,
   type FolderPreview,
   type FolderProps,
+  type MediaProps,
   type MenuItem,
   Paper,
   type RowPick,
@@ -48,6 +49,7 @@ const DOCUMENT_RATIO = 0.86;
 export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
   const t = useMessages();
   const locale = useLocale();
+  const dates = useFormatLocale();
   const { account } = useAppSession();
   const { sources } = useProviders();
   const shares = useGivenShares(DRIVE_ITEM_TYPE_ID);
@@ -72,6 +74,19 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
     setBroken((current) => new Set(current).add(entityKey(item)));
 
   const shared = (item: DriveEntity) => (shares.get(entityKey(item)) ?? []).map((one) => one.name);
+
+  /** What a row shows at its start: a picture, the top of a document's page, or its kind. */
+  const mediaOf = (item: DriveEntity): MediaProps => {
+    const family = familyOf(item);
+    const image = picture(item);
+    if (image) return family === 'video' ? { image, film: true } : { image };
+    const kind = kindIconOf(item);
+    if (family === 'folder' || family === 'audio') return { kind };
+    return {
+      kind,
+      page: <span className="block font-medium text-ink">{item.data.name}</span>,
+    };
+  };
 
   const base = (item: DriveEntity) => {
     const opening = opener.openingOf(item);
@@ -180,7 +195,7 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
       ...base(item),
       detail: contents
         ? describeContents(contents, t)
-        : formatDay(item.updatedAt ?? item.createdAt, t, locale),
+        : formatDay(item.updatedAt ?? item.createdAt, t, dates),
       previews: covers.map((cover) => coverPreview(item, cover)),
       people,
       ...(source && { mark: source.mark }),
@@ -201,19 +216,18 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
 
   function fileEntry(item: DriveEntity, showParent: boolean): FileEntry {
     const source = sourceMarkOf(item);
-    const image = picture(item);
     const { size, contents } = item.data;
     return {
       ...base(item),
       place: placeOf(item, showParent),
-      day: formatDay(item.updatedAt ?? item.createdAt, t, locale),
+      day: formatDay(item.updatedAt ?? item.createdAt, t, dates),
       size:
         item.data.kind === 'folder' && !size && contents
           ? t.labels.emptyFolder
           : size === null
             ? ''
             : formatBytes(size, t, locale),
-      media: image ? { image } : { kind: kindIconOf(item) },
+      media: mediaOf(item),
       ...(source && { mark: source.mark }),
     };
   }
