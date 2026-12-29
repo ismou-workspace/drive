@@ -26,7 +26,7 @@ import {
   WindowDrop,
 } from '@ismou-workspace/ui';
 import {
-  ArrowsOutCardinalIcon,
+  ArrowCounterClockwiseIcon,
   ClipboardIcon,
   CopyIcon,
   DownloadSimpleIcon,
@@ -38,7 +38,7 @@ import {
   SelectionAllIcon,
   TrashIcon,
   UploadSimpleIcon,
-  UsersIcon,
+  UserPlusIcon,
 } from '@phosphor-icons/react';
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -176,7 +176,7 @@ function Things({
               {
                 id: 'restore',
                 label: t.menu.restore,
-                icon: UploadSimpleIcon,
+                icon: ArrowCounterClockwiseIcon,
                 onAct: picked((list) => void actions.restore(list)),
               },
             ]
@@ -205,7 +205,7 @@ function Things({
               {
                 id: 'share',
                 label: t.menu.share,
-                icon: UsersIcon,
+                icon: UserPlusIcon,
                 onAct: () => actions.share(chosen),
               },
             ]
@@ -215,7 +215,7 @@ function Things({
               {
                 id: 'move',
                 label: t.menu.move,
-                icon: ArrowsOutCardinalIcon,
+                icon: FolderSimpleIcon,
                 onAct: picked(actions.move),
               },
             ]

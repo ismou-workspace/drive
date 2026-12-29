@@ -9,7 +9,6 @@ const named = (count: number, name: string) => (count === 1 ? `“${name}”` : 
 export const en = {
   places: { recent: 'Recent', myDrive: 'My Drive', shared: 'Shared', trash: 'Trash' },
   frame: {
-    placeholder: 'Search in Drive or ask Artemis',
     add: 'Add',
     someone: 'Someone',
     home: 'Back to My Drive',

@@ -10,7 +10,7 @@ const link = async (name: RegExp) => {
 describe('recent files', () => {
   it('lists the files and not the folders', async () => {
     renderDriveApp({ items: [item('Trips'), item('notes.txt')] });
-    expect(await screen.findByText('notes.txt')).toBeDefined();
+    expect((await screen.findAllByText('notes.txt')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Trips')).toBeNull();
   });
 
@@ -27,7 +27,7 @@ describe('recent files', () => {
     expect(await screen.findByText('No results')).toBeDefined();
     expect(requests('GET').some((one) => one.search.get('families') === 'photo')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
-    expect(await screen.findByText('notes.txt')).toBeDefined();
+    expect((await screen.findAllByText('notes.txt')).length).toBeGreaterThan(0);
     expect(router.state.location.search).toBe('');
   });
 
@@ -118,8 +118,15 @@ describe('folders', () => {
       items: [trips, item('plan.txt', { parentId: 'trips' }), item('other.txt')],
     });
     expect(await screen.findByRole('heading', { name: 'Trips' })).toBeDefined();
-    expect(await screen.findByText('plan.txt')).toBeDefined();
+    expect((await screen.findAllByText('plan.txt')).length).toBeGreaterThan(0);
     expect(screen.queryByText('other.txt')).toBeNull();
+  });
+
+  it('offers to share the folder from its head', async () => {
+    const trips = item('Trips', { id: 'trips' });
+    renderDriveApp({ path: `/folders/drive/${trips.ownerId}/trips`, items: [trips] });
+    expect(await screen.findByRole('heading', { name: 'Trips' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Share' })).toBeDefined();
   });
 
   it('says a folder is gone', async () => {
@@ -139,7 +146,7 @@ describe('folders', () => {
       path: '/trash',
       items: [item('old.txt', { trashedAt: '2026-08-01T00:00:00.000Z' }), item('new.txt')],
     });
-    expect(await screen.findByText('old.txt')).toBeDefined();
+    expect((await screen.findAllByText('old.txt')).length).toBeGreaterThan(0);
     expect(screen.queryByText('new.txt')).toBeNull();
     expect(screen.getByText(/deleted permanently after 30 days/)).toBeDefined();
   });
@@ -151,7 +158,7 @@ describe('search', () => {
       path: '/search?q=trip',
       items: [item('Trip'), item('trip.txt')],
     });
-    expect(await screen.findByText('trip.txt')).toBeDefined();
+    expect((await screen.findAllByText('trip.txt')).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: /Folders/ }));
     await waitFor(() => expect(screen.queryByText('trip.txt')).toBeNull());
     expect(router.state.location.search).toContain('family=folders');
@@ -160,5 +167,12 @@ describe('search', () => {
   it('says nothing was found', async () => {
     renderDriveApp({ path: '/search?q=nothing' });
     expect(await screen.findByText('No results for “nothing”')).toBeDefined();
+  });
+
+  it('keeps the words of the place it was searched from', async () => {
+    renderDriveApp({ path: '/search?q=trip&from=shared', items: [item('trip.txt')] });
+    expect(await screen.findByRole('link', { name: 'Shared' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Shared' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByRole('heading', { name: '“trip”' })).toBeNull();
   });
 });

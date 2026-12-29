@@ -15,6 +15,8 @@ export const DRIVE_WEB_PARAMS = {
   search: 'q',
   /** `/search`: `folders`, `documents`, `media` or `other`. */
   family: 'family',
+  /** `/search`: the place it was searched from, whose words stay. */
+  from: 'from',
   /** The `entityKey` of the thing in the viewer. */
   open: 'open',
   /** The shared item a folder or a file is reached through. */

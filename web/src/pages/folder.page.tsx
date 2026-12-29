@@ -7,11 +7,12 @@ import {
 } from '@ismou-workspace/app-react';
 import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { Display, PageHead } from '@ismou-workspace/ui';
+import { Button, Display, PageHead } from '@ismou-workspace/ui';
 import { ApiError } from '@ismou-workspace/web-kit';
 import { useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { DRIVE_WEB_PARAMS, DRIVE_WEB_PATHS } from '../app.paths';
+import { useDriveActions } from '../features/actions/drive-actions';
 import { useDisplay } from '../features/display/use-display';
 import { DrivePage } from '../features/frame/drive-page';
 import { DriveSkeleton, EmptyState, FolderGone, LoadFailed } from '../features/frame/page-states';
@@ -67,6 +68,7 @@ export function FolderPage() {
   const readOnly = entity && !entity.access.permissions.includes('write');
 
   const able = useAbilities();
+  const actions = useDriveActions();
   const destination =
     entity && able.addTo(entity)
       ? { providerId, folder: refOf(entity), name: entity.data.name }
@@ -119,7 +121,16 @@ export function FolderPage() {
         })),
       ]}
       sentence={sentence()}
-      tools={<Display items={display.items} active={display.filtered} />}
+      tools={
+        <>
+          {entity && (
+            <Button variant="white" onClick={() => actions.share([entity])}>
+              {able.share(entity) ? t.menu.share : t.menu.whoHasAccess}
+            </Button>
+          )}
+          <Display items={display.items} active={display.filtered} />
+        </>
+      }
       account={<AppAccount />}
     />
   );

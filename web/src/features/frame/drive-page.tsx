@@ -1,5 +1,5 @@
 import { AppAccount, AppBar } from '@ismou-workspace/app-react';
-import { AppPage, Words } from '@ismou-workspace/ui';
+import { AppPage, SearchFacets, type SearchFacetsProps, Words } from '@ismou-workspace/ui';
 import type { ReactNode } from 'react';
 import { useHref, useNavigate } from 'react-router';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
@@ -18,10 +18,12 @@ export interface DrivePageProps {
   head?: ReactNode;
   /** `Display`, at the right of the words. */
   tools?: ReactNode;
+  /** A search under way, under the words of its place: its tag clears it, its families narrow it. */
+  search?: Omit<SearchFacetsProps, 'className'>;
   children: ReactNode;
 }
 
-export function DrivePage({ place, head, tools, children }: DrivePageProps) {
+export function DrivePage({ place, head, tools, search, children }: DrivePageProps) {
   const t = useMessages();
   const navigate = useNavigate();
   const { add, instead } = useBrowser();
@@ -49,13 +51,13 @@ export function DrivePage({ place, head, tools, children }: DrivePageProps) {
           })}
       bar={
         <AppBar
-          placeholder={t.frame.placeholder}
           {...(add && { add })}
           {...(instead !== undefined && { instead })}
           {...(uploads.length > 0 && { above: <UploadsTracker /> })}
         />
       }
     >
+      {search && <SearchFacets {...search} className="mb-4" />}
       {children}
     </AppPage>
   );

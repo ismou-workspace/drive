@@ -8,7 +8,6 @@ const s = (count: number) => (count > 1 ? 's' : '');
 export const fr: DriveMessages = {
   places: { recent: 'Récents', myDrive: 'Mon Drive', shared: 'Partagés', trash: 'Corbeille' },
   frame: {
-    placeholder: 'Chercher dans Drive ou demander à Artemis',
     add: 'Ajouter',
     someone: 'Quelqu’un',
     home: 'Retour à Mon Drive',

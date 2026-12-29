@@ -1,16 +1,23 @@
 import type { MenuItem } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
 import {
-  ArrowsOutCardinalIcon,
+  ArrowCounterClockwiseIcon,
+  ArrowSquareOutIcon,
+  ArrowsOutSimpleIcon,
   CheckCircleIcon,
+  ClipboardIcon,
+  ClipboardTextIcon,
   CopyIcon,
   DownloadSimpleIcon,
   FolderOpenIcon,
+  FolderSimpleIcon,
   InfoIcon,
   PencilSimpleIcon,
+  ScissorsIcon,
   SignOutIcon,
   TrashIcon,
   UploadSimpleIcon,
+  UserPlusIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
 import { useMessages } from '../../translations';
@@ -68,6 +75,7 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
       others.push({
         id: 'tab',
         label: t.menu.newTab,
+        icon: ArrowSquareOutIcon,
         onSelect: () => window.open(opening.href, '_blank', 'noopener'),
       });
     }
@@ -76,15 +84,20 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
       others.push({
         id: 'source',
         label: t.menu.inApp(provider.name),
+        icon: ArrowSquareOutIcon,
         onSelect: () => window.open(item.url as string, '_blank', 'noopener'),
       });
     }
-    if (others.length === 0) return entry('open', t.menu.open, FolderOpenIcon, open);
+    const icon = isFolder(item) ? FolderOpenIcon : ArrowsOutSimpleIcon;
+    if (others.length === 0) return entry('open', t.menu.open, icon, open);
     return {
       id: 'open',
       label: t.menu.open,
-      icon: FolderOpenIcon,
-      items: [{ id: 'here', label: t.menu.here, onSelect: open }, ...others],
+      icon,
+      items: [
+        { id: 'here', label: t.menu.here, icon: ArrowsOutSimpleIcon, onSelect: open },
+        ...others,
+      ],
     };
   }
 
@@ -96,7 +109,14 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
           else opener.open(item);
         }),
         ...(able.restore(item)
-          ? [entry('restore', t.menu.restore, UploadSimpleIcon, () => void actions.restore([item]))]
+          ? [
+              entry(
+                'restore',
+                t.menu.restore,
+                ArrowCounterClockwiseIcon,
+                () => void actions.restore([item]),
+              ),
+            ]
           : []),
         entry('details', t.menu.details, InfoIcon, () => actions.details([item])),
         'line',
@@ -116,15 +136,15 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
         shared
           ? entry('to-drive', t.menu.copyToDrive, CopyIcon, () => actions.copyToDrive([item]))
           : entry('duplicate', t.menu.duplicate, CopyIcon, () => actions.duplicate([item])),
-        entry('copy', t.menu.copy, undefined, () => actions.copy([item])),
+        entry('copy', t.menu.copy, ClipboardIcon, () => actions.copy([item])),
       );
     }
     if (able.move(item)) {
-      copies.push(entry('cut', t.menu.cut, undefined, () => actions.cut([item])));
+      copies.push(entry('cut', t.menu.cut, ScissorsIcon, () => actions.cut([item])));
     }
     if (isFolder(item) && actions.clipboard && able.addTo(item)) {
       copies.push(
-        entry('paste-into', t.menu.pasteInto, undefined, () =>
+        entry('paste-into', t.menu.pasteInto, ClipboardTextIcon, () =>
           actions.paste({
             providerId: item.providerId,
             folder: refOf(item),
@@ -135,8 +155,11 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
     }
     return tidy([
       openItem(item),
-      entry('share', able.share(item) ? t.menu.share : t.menu.whoHasAccess, UsersIcon, () =>
-        actions.share([item]),
+      entry(
+        'share',
+        able.share(item) ? t.menu.share : t.menu.whoHasAccess,
+        able.share(item) ? UserPlusIcon : UsersIcon,
+        () => actions.share([item]),
       ),
       ...(able.rename(item)
         ? [entry('rename', t.menu.rename, PencilSimpleIcon, () => actions.rename(item))]
@@ -145,7 +168,7 @@ export function useItemMenu({ select, onFolder }: ItemMenuOptions = {}) {
         ? [entry('replace', t.menu.replace, UploadSimpleIcon, () => actions.replace(item))]
         : []),
       ...(able.move(item)
-        ? [entry('move', t.menu.move, ArrowsOutCardinalIcon, () => actions.move([item]))]
+        ? [entry('move', t.menu.move, FolderSimpleIcon, () => actions.move([item]))]
         : []),
       ...(copies.length > 0
         ? [{ id: 'copy-menu', label: t.menu.copyMenu, icon: CopyIcon, items: copies }]

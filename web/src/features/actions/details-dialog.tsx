@@ -2,6 +2,7 @@ import { entityKey, sourceOf, useAppSession, useGivenShares } from '@ismou-works
 import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import { useLocale } from '@ismou-workspace/translations/react';
 import { Button, Dialog, Facts } from '@ismou-workspace/ui';
+import { DownloadSimpleIcon, PencilSimpleIcon, UsersIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { thumbnailUrl } from '../../api/drive-items.api';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
@@ -199,9 +200,6 @@ function OneDetails({
       title={item.data.name}
       actions={
         <>
-          {onShare && <Button onClick={onShare}>{t.menu.share}</Button>}
-          <Button onClick={onDownload}>{t.menu.download}</Button>
-          {onRename && <Button onClick={onRename}>{t.menu.rename}</Button>}
           <Button onClick={onClose}>{t.common.close}</Button>
           <Button variant="ink" onClick={onOpen}>
             {t.menu.open}
@@ -217,6 +215,21 @@ function OneDetails({
         />
       )}
       <Facts facts={facts} />
+      <div className="flex flex-wrap gap-2">
+        {onShare && (
+          <Button icon={UsersIcon} onClick={onShare}>
+            {t.menu.share}
+          </Button>
+        )}
+        <Button icon={DownloadSimpleIcon} onClick={onDownload}>
+          {t.menu.download}
+        </Button>
+        {onRename && (
+          <Button icon={PencilSimpleIcon} onClick={onRename}>
+            {t.menu.rename}
+          </Button>
+        )}
+      </div>
     </Dialog>
   );
 }

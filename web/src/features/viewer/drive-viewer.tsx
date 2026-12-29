@@ -1,7 +1,8 @@
 import { entityKey, useAppSession } from '@ismou-workspace/app-react';
 import { useLocale } from '@ismou-workspace/translations/react';
-import { Button, type MenuItem, Viewer, type ViewerItem } from '@ismou-workspace/ui';
+import { Button, IconButton, type MenuItem, Viewer, type ViewerItem } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
+import { ArrowCounterClockwiseIcon, UserPlusIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { contentUrl, thumbnailUrl } from '../../api/drive-items.api';
@@ -173,14 +174,17 @@ export function DriveViewer({
       tools: (
         <>
           {restore && (
-            <Button variant="white" size="small" onClick={restore}>
+            <Button variant="white" icon={ArrowCounterClockwiseIcon} onClick={restore}>
               {t.viewer.restore}
             </Button>
           )}
           {share && (
-            <Button variant="white" size="small" onClick={share}>
-              {t.viewer.share}
-            </Button>
+            <IconButton
+              icon={UserPlusIcon}
+              label={t.viewer.share}
+              variant={family === 'photo' ? 'mist' : 'white'}
+              onClick={share}
+            />
           )}
         </>
       ),

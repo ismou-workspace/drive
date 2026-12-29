@@ -1,6 +1,6 @@
-import { AppAccount, usePageContext } from '@ismou-workspace/app-react';
+import { usePageContext } from '@ismou-workspace/app-react';
 import { DRIVE_SEARCH_DEFAULT_LIMIT } from '@ismou-workspace/drive-contracts';
-import { Display, PageHead, SearchFacets } from '@ismou-workspace/ui';
+import { Display } from '@ismou-workspace/ui';
 import { useNavigate, useSearchParams } from 'react-router';
 import { DRIVE_WEB_PARAMS, DRIVE_WEB_PATHS } from '../app.paths';
 import { useDisplay } from '../features/display/use-display';
@@ -11,6 +11,7 @@ import {
   LoadFailed,
   SilentSources,
 } from '../features/frame/page-states';
+import { placeParam } from '../features/frame/search-origin';
 import type { DriveEntity } from '../features/items/drive-entity';
 import { familyOf } from '../features/items/drive-labels';
 import { useSearchList } from '../features/items/use-drive-lists';
@@ -34,6 +35,7 @@ export function SearchPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const query = params.get(DRIVE_WEB_PARAMS.search)?.trim() ?? '';
+  const from = placeParam(params.get(DRIVE_WEB_PARAMS.from));
   const chosen = FACETS.find((one) => one === params.get(DRIVE_WEB_PARAMS.family)) ?? 'all';
   const display = useDisplay({ sorting: false });
   const search = useSearchList(query);
@@ -41,26 +43,18 @@ export function SearchPage() {
 
   const found = search.data?.entities ?? [];
   const items = chosen === 'all' ? found : found.filter((item) => facetOf(item) === chosen);
-  const clear = () => void navigate(DRIVE_WEB_PATHS.recent);
+  const clear = () => void navigate(DRIVE_WEB_PATHS[from]);
 
   return (
     <Browser items={items}>
       <DrivePage
-        head={
-          <PageHead
-            title={t.search.title(query)}
-            onBack={() => void navigate(-1)}
-            tools={<Display items={display.items} />}
-            account={<AppAccount />}
-          />
-        }
-      >
-        <SilentSources />
-        <SearchFacets
-          query={query}
-          onClear={clear}
-          selected={chosen}
-          onSelect={(id) =>
+        place={from}
+        tools={<Display items={display.items} />}
+        search={{
+          query,
+          onClear: clear,
+          selected: chosen,
+          onSelect: (id) =>
             setParams(
               (current) => {
                 const next = new URLSearchParams(current);
@@ -69,16 +63,16 @@ export function SearchPage() {
                 return next;
               },
               { replace: true },
-            )
-          }
-          families={FACETS.map((id) => ({
+            ),
+          families: FACETS.map((id) => ({
             id,
             label: t.search.families[id],
             count:
               id === 'all' ? found.length : found.filter((item) => facetOf(item) === id).length,
-          }))}
-          className="mb-4"
-        />
+          })),
+        }}
+      >
+        <SilentSources />
         {search.isError ? (
           <LoadFailed onRetry={() => void search.refetch()} />
         ) : query && search.isPending ? (

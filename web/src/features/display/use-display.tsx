@@ -1,5 +1,18 @@
 import { useAppSession, useSetCompactRows, useSourceFilter } from '@ismou-workspace/app-react';
 import type { MenuItem } from '@ismou-workspace/ui';
+import {
+  ArrowsVerticalIcon,
+  ClockIcon,
+  FileTextIcon,
+  FilmStripIcon,
+  type Icon,
+  ImageIcon,
+  ListIcon,
+  SquaresFourIcon,
+  TableIcon,
+  TextAaIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { DRIVE_WEB_PARAMS } from '../../app.paths';
@@ -12,6 +25,15 @@ export type Sort = 'updated' | 'name' | 'size';
 export const ONLY = ['photos', 'documents', 'spreadsheets', 'media', 'shared-by-you'] as const;
 export type Only = (typeof ONLY)[number];
 
+/** What each "Show only" line looks like: the icon of its kind of file. */
+const ONLY_ICONS: Record<Only, Icon> = {
+  photos: ImageIcon,
+  documents: FileTextIcon,
+  spreadsheets: TableIcon,
+  media: FilmStripIcon,
+  'shared-by-you': UsersIcon,
+};
+
 /** The families each "Show only" asks the files list for. */
 export const ONLY_FAMILIES: Record<Only, string> = {
   photos: 'photo',
@@ -19,6 +41,12 @@ export const ONLY_FAMILIES: Record<Only, string> = {
   spreadsheets: 'spreadsheet',
   media: 'video,audio',
   'shared-by-you': '',
+};
+
+const SORT_ICONS: Record<Sort, Icon> = {
+  updated: ClockIcon,
+  name: TextAaIcon,
+  size: ArrowsVerticalIcon,
 };
 
 const VIEW_KEY = 'drive:view';
@@ -107,6 +135,7 @@ export function useDisplay({ only = false, sources = false, sorting = true }: Di
         label: value
           ? t.display.only[value === 'shared-by-you' ? 'shared' : value]
           : t.display.everything,
+        ...(value && { icon: ONLY_ICONS[value] }),
         checked: shown === value,
         onSelect: () => set(DRIVE_WEB_PARAMS.only, value),
       })),
@@ -117,6 +146,7 @@ export function useDisplay({ only = false, sources = false, sorting = true }: Di
     ...(['wall', 'list'] as const).map((value) => ({
       id: `view:${value}`,
       label: value === 'wall' ? t.display.grid : t.display.list,
+      icon: value === 'wall' ? SquaresFourIcon : ListIcon,
       checked: view === value,
       onSelect: () => choose(VIEW_KEY, DRIVE_WEB_PARAMS.view, value),
     })),
@@ -127,6 +157,7 @@ export function useDisplay({ only = false, sources = false, sorting = true }: Di
       ...(['updated', 'name', 'size'] as const).map((value) => ({
         id: `sort:${value}`,
         label: t.display.sorts[value],
+        icon: SORT_ICONS[value],
         checked: sort === value,
         onSelect: () => choose(SORT_KEY, DRIVE_WEB_PARAMS.sort, value),
       })),

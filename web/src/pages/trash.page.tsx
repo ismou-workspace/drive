@@ -47,7 +47,10 @@ export function TrashPage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p>{t.trash.kept(String(trashDays))}</p>
-              <Button onClick={() => actions.emptyTrash(trash.data?.entities ?? [])}>
+              <Button
+                variant="danger"
+                onClick={() => actions.emptyTrash(trash.data?.entities ?? [])}
+              >
                 {t.trash.empty}
               </Button>
             </div>

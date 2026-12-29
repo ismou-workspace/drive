@@ -1,6 +1,5 @@
 import { type EntitySource, useAppSession } from '@ismou-workspace/app-react';
-import { Button, Dialog, IconButton, Skeleton } from '@ismou-workspace/ui';
-import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { Button, Dialog, PickCircle, Row, Skeleton } from '@ismou-workspace/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { listFolder, listItems } from '../../api/drive-items.api';
@@ -20,7 +19,10 @@ interface Node {
   shut?: boolean;
 }
 
-function useChildren(node: Node, open: boolean) {
+/** Each level of folders is a step further in: the rows keep their place in one flat list. */
+const INDENT = ['pl-2', 'pl-7', 'pl-14', 'pl-21', 'pl-28', 'pl-35', 'pl-42'] as const;
+
+function useChildren(node: Node) {
   const { account } = useAppSession();
   const { to } = node;
   return useQuery({
@@ -33,28 +35,25 @@ function useChildren(node: Node, open: boolean) {
         .filter((one) => isFolder(one) && (to.folder || one.ownerId === account.id))
         .toSorted((a, b) => a.data.name.localeCompare(b.data.name));
     },
-    enabled: open,
+    enabled: !node.shut,
   });
 }
 
+/** A folder, then every folder in it, all open: one row each, the chosen one picked. */
 function TreeNode({
   node,
   level,
   items,
   chosen,
   onChoose,
-  startOpen = false,
 }: {
   node: Node;
   level: number;
   items: readonly DriveEntity[];
   chosen: string | undefined;
   onChoose: (to: Destination) => void;
-  startOpen?: boolean;
 }) {
-  const t = useMessages();
-  const [open, setOpen] = useState(startOpen);
-  const children = useChildren(node, open);
+  const children = useChildren(node);
   const { to } = node;
   const key = keyOf(to);
   // Not where the things are, nor inside one of those moved.
@@ -65,49 +64,38 @@ function TreeNode({
     (item) =>
       item.providerId === to.providerId && (item.parent?.id ?? null) === (to.folder?.id ?? null),
   );
+  const taken = node.shut || moved || here;
+  const pick = () => onChoose(to);
   return (
-    <li>
-      <span className="flex items-center gap-2" style={{ paddingLeft: level * 28 }}>
-        <IconButton
-          icon={open ? CaretDownIcon : CaretRightIcon}
-          label={open ? t.move.collapse(to.name) : t.move.expand(to.name)}
-          aria-expanded={open}
-          disabled={node.shut || moved}
-          onClick={() => setOpen(!open)}
+    <>
+      <Row
+        media={{ kind: 'folder' }}
+        title={to.name}
+        {...(node.note && { detail: node.note })}
+        current={chosen === key}
+        {...(!taken && { onOpen: pick })}
+        end={
+          <PickCircle checked={chosen === key} label={to.name} disabled={taken} onClick={pick} />
+        }
+        className={INDENT[Math.min(level, INDENT.length - 1)]}
+      />
+      {children.data?.map((folder) => (
+        <TreeNode
+          key={folder.id}
+          node={{
+            to: {
+              providerId: folder.providerId,
+              folder: refOf(folder),
+              name: folder.data.name,
+            },
+          }}
+          level={level + 1}
+          items={items}
+          chosen={chosen}
+          onChoose={onChoose}
         />
-        <Button
-          variant={chosen === key ? 'ink' : 'white'}
-          size="small"
-          disabled={node.shut || moved || here}
-          aria-pressed={chosen === key}
-          onClick={() => onChoose(to)}
-        >
-          {to.name}
-        </Button>
-        {node.note && <span className="text-grey text-small">{node.note}</span>}
-      </span>
-      {open && children.isPending && <Skeleton className="ml-7 h-11" />}
-      {open && children.data && children.data.length > 0 && (
-        <ul>
-          {children.data.map((folder) => (
-            <TreeNode
-              key={folder.id}
-              node={{
-                to: {
-                  providerId: folder.providerId,
-                  folder: refOf(folder),
-                  name: folder.data.name,
-                },
-              }}
-              level={level + 1}
-              items={items}
-              chosen={chosen}
-              onChoose={onChoose}
-            />
-          ))}
-        </ul>
-      )}
-    </li>
+      ))}
+    </>
   );
 }
 
@@ -219,7 +207,6 @@ export function MoveDialog({ items, initial, onClose, move, copy, moveInstead }:
               items={items}
               chosen={chosen && keyOf(chosen)}
               onChoose={setChosen}
-              startOpen={!root.shut && roots.length === 1}
             />
           ))}
         </ul>

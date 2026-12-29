@@ -1,4 +1,4 @@
-import { Button, Empty, PartialFailure, Skeleton } from '@ismou-workspace/ui';
+import { Button, Empty, Notice, PartialFailure, Skeleton } from '@ismou-workspace/ui';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { DRIVE_WEB_PATHS } from '../../app.paths';
@@ -30,19 +30,18 @@ export function DriveSkeleton({ list = false }: { list?: boolean }) {
   );
 }
 
+/** The files couldn't be loaded: a coral notice under the words, which it leaves when solved. */
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const t = useMessages();
   return (
-    <Empty
+    <Notice
+      tone="danger"
       title={t.states.failedTitle}
-      action={
-        <Button variant="white" onClick={onRetry}>
-          {t.common.retry}
-        </Button>
-      }
+      action={{ label: t.common.retry, onAct: onRetry }}
+      className="mb-4"
     >
       {t.states.failedText}
-    </Empty>
+    </Notice>
   );
 }
 

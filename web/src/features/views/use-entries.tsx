@@ -5,7 +5,6 @@ import {
   type FileEntry,
   type FolderPreview,
   type FolderProps,
-  KindIcon,
   type MenuItem,
   Paper,
   type RowPick,
@@ -31,6 +30,7 @@ import {
 } from '../items/drive-labels';
 import { useNames, useProviders } from '../items/use-drive-lists';
 import { useOpener } from './use-opener';
+import { waveLevels } from './wave-levels';
 
 /** What a page's things take beside what they show: selection, menus, dragging. */
 export interface Extras {
@@ -118,7 +118,7 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
       paper:
         family === 'audio' ? (
           <span className="grid flex-1 place-items-center px-4">
-            <Waveform levels={[]} className="h-16 w-full" />
+            <Waveform levels={waveLevels(item.id)} className="h-16 w-full" />
           </span>
         ) : image ? (
           <Paper className="p-0">
@@ -131,10 +131,12 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
             />
           </Paper>
         ) : (
-          <span className="grid flex-1 content-center justify-items-center gap-2 px-4 text-grey text-small">
-            <KindIcon kind={kind} size={44} />
-            {family === 'archive' && size !== null && <span>{formatBytes(size, t, locale)}</span>}
-          </span>
+          <Paper>
+            <span className="block font-medium text-ink">{item.data.name}</span>
+            {family === 'archive' && size !== null && (
+              <span className="block">{formatBytes(size, t, locale)}</span>
+            )}
+          </Paper>
         ),
     };
   }
@@ -159,7 +161,11 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
     return {
       id: cover.id,
       tint: tint === 'none' ? 'butter' : tint,
-      paper: <KindIcon kind={kind} size={24} />,
+      paper: (
+        <Paper>
+          <span className="block font-medium text-ink">{cover.name}</span>
+        </Paper>
+      ),
     };
   };
 
