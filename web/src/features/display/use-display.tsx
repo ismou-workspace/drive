@@ -1,4 +1,4 @@
-import { useAppSession, useSetCompactRows, useSourceFilter } from '@ismou-workspace/app-react';
+import { useSourceFilter } from '@ismou-workspace/app-react';
 import type { MenuItem } from '@ismou-workspace/ui';
 import {
   ArrowsVerticalIcon,
@@ -18,7 +18,6 @@ import { useSearchParams } from 'react-router';
 import { DRIVE_WEB_PARAMS } from '../../app.paths';
 import { useMessages } from '../../translations';
 import { useProviders } from '../items/use-drive-lists';
-import { usePhone } from './use-phone';
 
 export type View = 'wall' | 'list';
 export type Sort = 'updated' | 'name' | 'size';
@@ -80,9 +79,6 @@ export interface DisplayOptions {
 export function useDisplay({ only = false, sources = false, sorting = true }: DisplayOptions) {
   const t = useMessages();
   const [params, setParams] = useSearchParams();
-  const phone = usePhone();
-  const { preferences } = useAppSession();
-  const setCompactRows = useSetCompactRows();
   const [, setRemembered] = useState(0);
   const { sources: all } = useProviders();
   const filter = useSourceFilter(sources ? all : [], 'drive');
@@ -163,18 +159,6 @@ export function useDisplay({ only = false, sources = false, sorting = true }: Di
       })),
     );
   }
-  if (view === 'list' && !phone) {
-    items.push({ heading: t.display.rowHeight });
-    items.push(
-      ...([false, true] as const).map((compact) => ({
-        id: `rows:${compact}`,
-        label: compact ? t.display.compact : t.display.comfortable,
-        checked: preferences.compactRows === compact,
-        onSelect: () => void setCompactRows(compact),
-      })),
-    );
-  }
-
   return {
     view,
     sort,

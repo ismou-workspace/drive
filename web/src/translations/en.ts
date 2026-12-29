@@ -30,9 +30,6 @@ export const en = {
     list: 'List',
     sortBy: 'Sort by',
     sorts: { updated: 'Most recent', name: 'Name', size: 'Largest' },
-    rowHeight: 'Row height',
-    comfortable: 'Comfortable',
-    compact: 'Compact',
   },
   groups: {
     today: 'Today and yesterday',

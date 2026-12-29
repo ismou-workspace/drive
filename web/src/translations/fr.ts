@@ -29,9 +29,6 @@ export const fr: DriveMessages = {
     list: 'Liste',
     sortBy: 'Trier par',
     sorts: { updated: 'Plus récents', name: 'Nom', size: 'Plus lourds' },
-    rowHeight: 'Hauteur des lignes',
-    comfortable: 'Aérée',
-    compact: 'Serrée',
   },
   groups: {
     today: 'Aujourd’hui et hier',
