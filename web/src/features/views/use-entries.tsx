@@ -9,13 +9,11 @@ import {
   type MenuItem,
   Paper,
   type RowPick,
-  Source,
   type TileExtras,
   type WallItem,
   Waveform,
 } from '@ismou-workspace/ui';
 import { KIND_TINTS } from '@ismou-workspace/ui/brand/kind-icons';
-import { StackIcon } from '@phosphor-icons/react';
 import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { readItem, thumbnailUrl } from '../../api/drive-items.api';
@@ -58,13 +56,20 @@ export function useEntries(items: readonly DriveEntity[], extras: Extras = {}) {
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const parentNames = useParentNames(items);
 
-  /** The source mark: nothing at home, nor with one source. */
+  /** The source mark: nothing at home, nor with one source. The provider's own logo. */
   const sourceMarkOf = (item: DriveEntity) => {
     const source = sourceOf(item, sources);
     if (!source || sources.length < 2 || source.providerId === 'drive') return undefined;
     return {
       name: source.name,
-      mark: <Source icon={StackIcon} label={t.labels.inSource(source.name)} />,
+      mark: (
+        <img
+          src={source.iconUrl}
+          alt={t.labels.inSource(source.name)}
+          title={t.labels.inSource(source.name)}
+          className="inline-block size-5 shrink-0 rounded-[4px]"
+        />
+      ),
     };
   };
 
