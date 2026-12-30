@@ -8,7 +8,7 @@
   "platform": "1.2.0",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/drive/releases/download/v1.1.0/ismou-drive-1.1.0.tar.gz",
-    "sha256": "b108aa6136eb3251a3dfb4f283cb1dccdabe7e1b042287685464a353c23baa68"
+    "url": "https://github.com/ismou-workspace/drive/releases/download/v1.1.1/ismou-drive-1.1.1.tar.gz",
+    "sha256": "4d5c29900820e5df86e9bb0c6261b02769b51ff5fc6ab9508e771bf29b2d95a9"
   }
 }
