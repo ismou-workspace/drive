@@ -5,10 +5,10 @@
   "version": "1.1.0",
   "icon": "icon.svg",
   "format": 1,
-  "platform": "1.0.1",
+  "platform": "1.2.0",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/drive/releases/download/v1.0.1/ismou-drive-1.0.1.tar.gz",
-    "sha256": "a706bd4d56ad382996fa89817fa62a326929869032be604e5542022650eb49fc"
+    "url": "https://github.com/ismou-workspace/drive/releases/download/v1.1.0/ismou-drive-1.1.0.tar.gz",
+    "sha256": "b108aa6136eb3251a3dfb4f283cb1dccdabe7e1b042287685464a353c23baa68"
   }
 }
