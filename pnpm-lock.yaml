@@ -25,8 +25,8 @@ catalogs:
       specifier: ^1.2.0
       version: 1.2.0
     '@ismou-workspace/tsconfig':
-      specifier: ^1.2.0
-      version: 1.2.0
+      specifier: ^1.2.1
+      version: 1.2.1
     '@ismou-workspace/ui':
       specifier: ^1.2.0
       version: 1.2.0
@@ -191,7 +191,7 @@ importers:
     devDependencies:
       '@ismou-workspace/tsconfig':
         specifier: 'catalog:'
-        version: 1.2.0
+        version: 1.2.1
       '@ismou-workspace/ui':
         specifier: 'catalog:'
         version: 1.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -231,7 +231,7 @@ importers:
     devDependencies:
       '@ismou-workspace/tsconfig':
         specifier: 'catalog:'
-        version: 1.2.0
+        version: 1.2.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -283,7 +283,7 @@ importers:
     devDependencies:
       '@ismou-workspace/tsconfig':
         specifier: 'catalog:'
-        version: 1.2.0
+        version: 1.2.1
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -1162,8 +1162,8 @@ packages:
     peerDependencies:
       react: 19.3.1
 
-  '@ismou-workspace/tsconfig@1.2.0':
-    resolution: {integrity: sha512-cIrgY0eU/QySI1aGiTtuqrW4Ob4IaAt5wmzH9bnVFPptpFcmT1esxuo0W10eI81UHm+czrtJnQfpxsfdLzD3Pw==}
+  '@ismou-workspace/tsconfig@1.2.1':
+    resolution: {integrity: sha512-Tigqvt7dswxPc3EardCr4mo+CIX5ZvXs44bhAqIM3r9uFpEHRwT9sKHZiz6qzpbaRj081CY85CMQIpFQQ5uhdw==}
 
   '@ismou-workspace/ui@1.2.0':
     resolution: {integrity: sha512-eELI1n7pqV5ySvcrM7i4UbM+NaLpy4zFVYNclGt1SLO6UDmEDAUcQKD4fX9vbtQ0np+rJ9usIx2N0qW+CptnIg==}
@@ -4711,7 +4711,7 @@ snapshots:
       '@ismou-workspace/contracts': 1.2.0
       react: 19.3.1
 
-  '@ismou-workspace/tsconfig@1.2.0': {}
+  '@ismou-workspace/tsconfig@1.2.1': {}
 
   '@ismou-workspace/ui@1.2.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
