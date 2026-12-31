@@ -6,11 +6,11 @@ packages:
 catalog:
   "@ismou-workspace/app-react": ^1.2.0
   "@ismou-workspace/app-server": ^1.2.0
-  "@ismou-workspace/contracts": ^1.2.0
+  "@ismou-workspace/contracts": ^1.3.0
   "@ismou-workspace/server-kit": ^1.2.0
   "@ismou-workspace/translations": ^1.2.0
   "@ismou-workspace/tsconfig": ^1.2.1
-  "@ismou-workspace/ui": ^1.2.0
+  "@ismou-workspace/ui": ^1.3.0
   "@ismou-workspace/web-kit": ^1.2.0
   "@biomejs/biome": 2.6.9
   "@phosphor-icons/react": 2.1.10
